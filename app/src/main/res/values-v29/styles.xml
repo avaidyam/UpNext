@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="TextAppearance.Bold" parent="" tools:override="true">
+        <item name="android:textFontWeight">700</item>
+        <item name="android:fontFamily">google-sans-text-bold</item>
+    </style>
+    <style name="TextAppearance.Medium" parent="" tools:override="true">
+        <item name="android:textFontWeight">500</item>
+        <item name="android:fontFamily">google-sans-text-medium</item>
+    </style>
+    <style name="TextAppearance.Normal" parent="" tools:override="true">
+        <item name="android:textFontWeight">400</item>
+        <item name="android:fontFamily">google-sans-text</item>
+    </style>
+</resources>
