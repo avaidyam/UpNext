@@ -1,0 +1,1140 @@
+@file:Suppress("RestrictedApi")
+
+package com.example
+
+import android.app.ActivityOptions
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.util.Log
+import android.widget.RemoteViews
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.remote.creation.compose.action.PendingIntentAction
+import androidx.compose.remote.creation.compose.action.RemoteAction
+import androidx.compose.remote.creation.compose.action.pendingIntentAction
+import androidx.compose.remote.creation.compose.capture.CapturedDocument
+import androidx.compose.remote.creation.compose.capture.RemoteCreationDisplayInfo
+import androidx.compose.remote.creation.compose.capture.RemoteImageVector
+import androidx.compose.remote.creation.compose.capture.captureSingleRemoteDocument
+import androidx.compose.remote.creation.compose.capture.toRemoteImageVector
+import androidx.compose.remote.creation.compose.layout.RemoteAlignment
+import androidx.compose.remote.creation.compose.layout.RemoteArrangement
+import androidx.compose.remote.creation.compose.layout.RemoteBox
+import androidx.compose.remote.creation.compose.layout.RemoteColumn
+import androidx.compose.remote.creation.compose.layout.RemoteComposable
+import androidx.compose.remote.creation.compose.layout.RemoteRow
+import androidx.compose.remote.creation.compose.layout.RemoteText
+import androidx.compose.remote.creation.compose.modifier.RemoteModifier
+import androidx.compose.remote.creation.compose.modifier.background
+import androidx.compose.remote.creation.compose.modifier.border
+import androidx.compose.remote.creation.compose.modifier.clickable
+import androidx.compose.remote.creation.compose.modifier.clip
+import androidx.compose.remote.creation.compose.modifier.fillMaxSize
+import androidx.compose.remote.creation.compose.modifier.fillMaxWidth
+import androidx.compose.remote.creation.compose.modifier.height
+import androidx.compose.remote.creation.compose.modifier.horizontalScroll
+import androidx.compose.remote.creation.compose.modifier.offset
+import androidx.compose.remote.creation.compose.modifier.padding
+import androidx.compose.remote.creation.compose.modifier.rememberRemoteScrollState
+import androidx.compose.remote.creation.compose.modifier.size
+import androidx.compose.remote.creation.compose.modifier.verticalScroll
+import androidx.compose.remote.creation.compose.modifier.width
+import androidx.compose.remote.creation.compose.shapes.RemoteCircleShape
+import androidx.compose.remote.creation.compose.shapes.RemoteRoundedCornerShape
+import androidx.compose.remote.creation.compose.state.rc
+import androidx.compose.remote.creation.compose.state.rdp
+import androidx.compose.remote.creation.compose.state.rs
+import androidx.compose.remote.creation.compose.state.rsp
+import androidx.compose.remote.creation.compose.text.RemoteFontFamily
+import androidx.compose.remote.foundation.icon.RemoteBasicIcon
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.core.graphics.ColorUtils
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.math.roundToInt
+
+// ============================================================================
+// REMOTE COMPOSE UI STRUCTURE & DRAW INSTRUCTIONS CAPTURE
+// ============================================================================
+
+private const val TAG_REMOTE_WIDGET = "DayBlockRemote"
+private const val EVENT_BORDER_WIDTH_DP = 1.0f
+private val GoogleSansRemoteFontFamily: RemoteFontFamily = RemoteFontFamily.Named("google-sans")
+
+private fun Color.opaque(): Color = Color(toArgb() or -0x1000000)
+
+private data class EventCardColors(val bg: Color, val fg: Color, val border: Color)
+
+private data class WidgetPalette(
+  val widgetBg: Color,
+  val hourBlock: Color,
+  val lightHourBox: Color,
+  val darkHourBox: Color,
+  val primary: Color,
+  val onPrimary: Color,
+  val secondaryContainer: Color,
+  val onSecondaryContainer: Color,
+  val onSurface: Color,
+  val onSurfaceVariant: Color,
+  val divider: Color,
+) {
+  fun cardColors(rawCalendarColor: Int?, isUnacceptedInvite: Boolean): EventCardColors {
+    val eventColor = rawCalendarColor?.takeIf { it != 0 }?.let { Color(it).opaque() } ?: primary
+    val fg =
+      if (isUnacceptedInvite) {
+        eventColor
+      } else {
+        val bgArgb = eventColor.toArgb()
+        if (ColorUtils.calculateContrast(lightHourBox.toArgb(), bgArgb) >= ColorUtils.calculateContrast(darkHourBox.toArgb(), bgArgb)) {
+          lightHourBox
+        } else {
+          darkHourBox
+        }
+      }
+    return EventCardColors(
+      bg = if (isUnacceptedInvite) hourBlock else eventColor,
+      fg = fg,
+      border = if (isUnacceptedInvite) eventColor else hourBlock,
+    )
+  }
+}
+
+private fun resolveWidgetPalette(context: Context, scheme: ColorScheme): WidgetPalette {
+  val isLightTheme = scheme.surface.luminance() > 0.5f
+  return WidgetPalette(
+    widgetBg = (if (isLightTheme) scheme.surfaceContainerLowest else scheme.surfaceContainerHighest).opaque(),
+    hourBlock = scheme.surfaceContainer.opaque(),
+    lightHourBox = dynamicLightColorScheme(context).surfaceContainer.opaque(),
+    darkHourBox = dynamicDarkColorScheme(context).surfaceContainer.opaque(),
+    primary = scheme.primary.opaque(),
+    onPrimary = scheme.onPrimary.opaque(),
+    secondaryContainer = scheme.secondaryContainer.opaque(),
+    onSecondaryContainer = scheme.onSecondaryContainer.opaque(),
+    onSurface = scheme.onSurface.opaque(),
+    onSurfaceVariant = scheme.onSurfaceVariant.opaque(),
+    divider = scheme.outlineVariant.opaque(),
+  )
+}
+
+private fun buildMaterialRemoteIcon(name: String, pathData: String): RemoteImageVector =
+  ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
+    .addPath(pathData = addPathNodes(pathData), fill = SolidColor(Color.Black))
+    .build()
+    .toRemoteImageVector()
+
+private val MaterialRepeatRemoteIcon by lazy {
+  buildMaterialRemoteIcon("MaterialRepeat", "M7,7h10v3l4,-4 -4,-4v3L5,5v6h2L7,7zM17,17L7,17v-3l-4,4 4,4v-3h12v-6h-2v4z")
+}
+private val MaterialGroupRemoteIcon by lazy {
+  buildMaterialRemoteIcon(
+    "MaterialGroup",
+    "M16,11c1.66,0 2.99,-1.34 2.99,-3S17.66,5 16,5c-1.66,0 -3,1.34 -3,3s1.34,3 3,3zM8,11c1.66,0 2.99,-1.34 2.99,-3S9.66,5 8,5C6.34,5 5,6.34 5,8s1.34,3 3,3zM8,13c-2.33,0 -7,1.17 -7,3.5L1,19h14v-2.5c0,-2.33 -4.67,-3.5 -7,-3.5zM16,13c-0.29,0 -0.62,0.02 -0.97,0.05 1.16,0.84 1.97,1.97 1.97,3.45L17,19h6v-2.5c0,-2.33 -4.67,-3.5 -7,-3.5z",
+  )
+}
+private val MaterialLocationPinRemoteIcon by lazy {
+  buildMaterialRemoteIcon(
+    "MaterialLocationPin",
+    "M12,2C8.13,2 5,5.13 5,9c0,5.25 7,13 7,13s7,-7.75 7,-13c0,-3.87 -3.13,-7 -7,-7zM12,11.5c-1.38,0 -2.5,-1.12 -2.5,-2.5s1.12,-2.5 2.5,-2.5 2.5,1.12 2.5,2.5 -1.12,2.5 -2.5,2.5z",
+  )
+}
+private val MaterialClockRemoteIcon by lazy {
+  buildMaterialRemoteIcon(
+    "MaterialClock",
+    "M11.99,2C6.47,2 2,6.48 2,12s4.47,10 9.99,10C17.52,22 22,17.52 22,12S17.52,2 11.99,2zM12,20c-4.42,0 -8,-3.58 -8,-8s3.58,-8 8,-8 8,3.58 8,8 -3.58,8 -8,8zM12.5,7H11v6l5.25,3.15 0.75,-1.23 -4.5,-2.67z",
+  )
+}
+
+private fun buildWidgetActivityPendingIntent(
+  context: Context,
+  requestCode: Int,
+  intent: Intent,
+): PendingIntent =
+  PendingIntent.getActivity(
+    context.applicationContext ?: context,
+    requestCode,
+    intent,
+    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    ActivityOptions.makeBasic()
+      .setPendingIntentCreatorBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+      .toBundle(),
+  )
+
+@Composable
+private fun pendingActivityAction(requestCode: Int, buildIntent: (Context) -> Intent): RemoteAction =
+  pendingIntentAction { ctx -> buildWidgetActivityPendingIntent(ctx, requestCode, buildIntent(ctx)) }
+
+data class CapturedRemoteDayWidget(
+  val capturedDocument: CapturedDocument,
+  val widthPx: Int,
+  val heightPx: Int,
+  val widgetWidthDp: Float,
+  val widgetHeightDp: Float,
+)
+
+suspend fun captureRemoteDayWidget(
+  context: Context,
+  document: RemoteDayViewDocument,
+  selectedCalendarsCount: Int,
+  scheme: ColorScheme,
+  widgetWidthDp: Float = 320f,
+  widgetHeightDp: Float = 360f,
+  appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID,
+  emptyPromptIntent: ((Context) -> Intent)? = null,
+): Result<CapturedRemoteDayWidget> =
+  runCatching {
+    val appCtx = context.applicationContext ?: context
+    val safeWidthDp = widgetWidthDp.takeIf { it.isFinite() && it >= 120f } ?: 320f
+    val safeHeightDp = widgetHeightDp.takeIf { it.isFinite() && it >= 120f } ?: 360f
+    val densityDpi = appCtx.resources.displayMetrics.densityDpi.coerceAtLeast(160)
+    val densityScale = densityDpi / 160f
+    val widthPx = (safeWidthDp * densityScale).roundToInt().coerceAtLeast(200)
+    val heightPx = (safeHeightDp * densityScale).roundToInt().coerceAtLeast(200)
+
+    val capturedDoc =
+      captureSingleRemoteDocument(
+        context = appCtx,
+        creationDisplayInfo = RemoteCreationDisplayInfo(widthPx, heightPx, densityDpi),
+      ) {
+        DayBlockRemoteWidgetContent(document, selectedCalendarsCount, scheme, safeWidthDp, appWidgetId, emptyPromptIntent)
+      }
+    check(capturedDoc.bytes.isNotEmpty()) { "captureSingleRemoteDocument produced empty byte buffer" }
+    CapturedRemoteDayWidget(capturedDoc, widthPx, heightPx, safeWidthDp, safeHeightDp)
+  }.onFailure { err ->
+    if (err is CancellationException) throw err
+    Log.e(TAG_REMOTE_WIDGET, "Failed capturing RemoteCompose document", err)
+  }
+
+fun buildDrawInstructionRemoteViews(capturedDoc: CapturedDocument): RemoteViews =
+  RemoteViews(RemoteViews.DrawInstructions.Builder(listOf(capturedDoc.bytes)).build()).apply {
+    capturedDoc.pendingIntents.forEach { actionId, pi ->
+      setOnClickPendingIntent(PendingIntentAction.FIRST_ACTION_ID + actionId, pi)
+    }
+  }
+
+@RemoteComposable
+@Composable
+fun DayBlockRemoteWidgetContent(
+  document: RemoteDayViewDocument,
+  selectedCalendarsCount: Int,
+  scheme: ColorScheme,
+  widgetWidthDp: Float = 320f,
+  appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID,
+  emptyPromptIntent: ((Context) -> Intent)? = null,
+) {
+  val containerWidthDp = widgetWidthDp.takeIf { it > 100f } ?: 320f
+  val gutterWidthDp = 38f
+  val gridWidthDp = (containerWidthDp - gutterWidthDp - 8f).coerceAtLeast(120f)
+  val timelineWidthDp = gutterWidthDp + gridWidthDp
+  val hourHeightDp = document.hourHeightDp.coerceIn(MIN_HOUR_HEIGHT_DP, MAX_HOUR_HEIGHT_DP)
+  val validWidgetId = CalendarRepository.isValidWidgetId(appWidgetId)
+  val widgetRequestOffset = if (validWidgetId) (appWidgetId and 0x3FFF) * 100_000 else 0
+  val palette = resolveWidgetPalette(LocalContext.current, scheme)
+
+  val visibleDays = document.days
+  val showEmptyPrompt =
+    selectedCalendarsCount == 0 && visibleDays.all { it.placements.isEmpty() && it.allDayEvents.isEmpty() }
+
+  RemoteColumn(
+    modifier = RemoteModifier.fillMaxSize().background(palette.widgetBg.rc),
+    verticalArrangement = RemoteArrangement.Top,
+    horizontalAlignment = RemoteAlignment.Start,
+  ) {
+    if (showEmptyPrompt) {
+      val openConfigAction =
+        pendingActivityAction(widgetRequestOffset + 100) { ctx ->
+          emptyPromptIntent?.invoke(ctx)
+            ?: Intent().setClassName(ctx, "com.example.WidgetSettingsActivity").apply {
+              if (validWidgetId) {
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                data = Uri.parse("dayblock://widget/$appWidgetId")
+              }
+              flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+        }
+      RemoteBox(
+        modifier =
+          RemoteModifier.fillMaxWidth()
+            .padding(12.rdp, 6.rdp)
+            .clip(RemoteRoundedCornerShape(12.rdp))
+            .background(palette.secondaryContainer.rc)
+            .clickable(openConfigAction)
+            .padding(12.rdp, 10.rdp),
+        contentAlignment = RemoteAlignment.Center,
+      ) {
+        RemoteText(
+          text = "Tap to choose which system calendars to display".rs,
+          color = palette.onSecondaryContainer.rc,
+          fontSize = 16.rsp,
+          fontWeight = FontWeight.Bold,
+          fontFamily = GoogleSansRemoteFontFamily,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
+    }
+
+    if (document.continuousScroll) {
+      val scrollState = rememberRemoteScrollState()
+      RemoteColumn(
+        modifier = RemoteModifier.fillMaxWidth().weight(1f).verticalScroll(scrollState),
+        verticalArrangement = RemoteArrangement.Top,
+        horizontalAlignment = RemoteAlignment.Start,
+      ) {
+        for ((idx, colSpec) in visibleDays.withIndex()) {
+          RemoteSingleDayTimelineSection(
+            colSpec = colSpec,
+            currentTimeHour = document.currentTimeHour,
+            currentTimeFormatted = document.currentTimeFormatted,
+            compactDateHeader = document.compactDateHeader,
+            showWeekNumber = document.showWeekNumber,
+            showDayDivider = idx < visibleDays.lastIndex,
+            widgetRequestOffset = widgetRequestOffset,
+            palette = palette,
+            gutterWidthDp = gutterWidthDp,
+            timelineWidthDp = timelineWidthDp,
+            gridWidthDp = gridWidthDp,
+            hourHeightDp = hourHeightDp,
+          )
+        }
+        RemoteBox(modifier = RemoteModifier.fillMaxWidth().height(12.rdp))
+      }
+    } else if (visibleDays.isNotEmpty()) {
+      RemoteMultiDayColumnsContent(
+        modifier = RemoteModifier.fillMaxWidth().weight(1f),
+        visibleDays = visibleDays,
+        currentTimeHour = document.currentTimeHour,
+        currentTimeFormatted = document.currentTimeFormatted,
+        showWeekNumber = document.showWeekNumber,
+        pinAllDayEvents = document.pinAllDayEvents,
+        widgetRequestOffset = widgetRequestOffset,
+        palette = palette,
+        gutterWidthDp = gutterWidthDp,
+        gridWidthDp = gridWidthDp,
+        hourHeightDp = hourHeightDp,
+      )
+    }
+  }
+}
+
+@RemoteComposable
+@Composable
+private fun RemoteMonthHeaderRow(
+  monthLabel: String,
+  monthYear: String?,
+  dayStartMillis: Long,
+  showCreateEventButton: Boolean,
+  monthHeaderRequestCode: Int,
+  createEventRequestCode: Int,
+  palette: WidgetPalette,
+) {
+  val openMonthHeaderAction =
+    pendingActivityAction(monthHeaderRequestCode) { CalendarRepository.buildOpenCalendarDayIntent(dayStartMillis, it) }
+  RemoteRow(
+    modifier =
+      RemoteModifier.fillMaxWidth()
+        .padding(6.rdp, if (showCreateEventButton) 4.rdp else 6.rdp, 8.rdp, 4.rdp),
+    horizontalArrangement = if (showCreateEventButton) RemoteArrangement.SpaceBetween else RemoteArrangement.Start,
+    verticalAlignment = RemoteAlignment.CenterVertically,
+  ) {
+    RemoteRow(
+      modifier =
+        RemoteModifier.clip(RemoteRoundedCornerShape(8.rdp))
+          .clickable(openMonthHeaderAction)
+          .padding(4.rdp, 2.rdp),
+      horizontalArrangement = RemoteArrangement.spacedBy(5.rdp),
+      verticalAlignment = RemoteAlignment.CenterVertically,
+    ) {
+      RemoteText(
+        text = monthLabel.rs,
+        color = palette.onSurface.rc,
+        fontSize = 17.rsp,
+        fontWeight = FontWeight.Bold,
+        fontFamily = GoogleSansRemoteFontFamily,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+      if (monthYear != null) {
+        RemoteText(
+          text = monthYear.rs,
+          color = palette.onSurfaceVariant.rc,
+          fontSize = 17.rsp,
+          fontWeight = FontWeight.Thin,
+          fontFamily = GoogleSansRemoteFontFamily,
+          maxLines = 1,
+          overflow = TextOverflow.Visible,
+        )
+      }
+    }
+
+    if (showCreateEventButton) {
+      val createEventAction =
+        pendingActivityAction(createEventRequestCode) { CalendarRepository.buildCreateEventIntent(it) }
+      RemoteBox(
+        modifier =
+          RemoteModifier.width(48.rdp)
+            .height(28.rdp)
+            .clip(RemoteRoundedCornerShape(14.rdp))
+            .background(palette.primary.rc)
+            .clickable(createEventAction),
+        contentAlignment = RemoteAlignment.Center,
+      ) {
+        val barMod = RemoteModifier.clip(RemoteRoundedCornerShape(1.rdp)).background(palette.onPrimary.rc)
+        RemoteBox(modifier = barMod.width(12.rdp).height(2.rdp))
+        RemoteBox(modifier = barMod.width(2.rdp).height(12.rdp))
+      }
+    }
+  }
+}
+
+@RemoteComposable
+@Composable
+private fun RemoteHourGutterLabel(
+  hour24: Int,
+  isFirstRow: Boolean,
+  lineY: Float,
+  gutterWidthDp: Float,
+  onSurfaceVariantColor: Color,
+) {
+  val (hourNumText, amPmText) = formatHourParts12(hour24)
+  val labelTopDp = if (isFirstRow) lineY else (lineY - 8f).coerceAtLeast(0f)
+  RemoteBox(
+    modifier =
+      RemoteModifier.offset(0.rdp, labelTopDp.rdp)
+        .width(gutterWidthDp.rdp)
+        .padding(0.rdp, 0.rdp, 4.rdp, 0.rdp),
+    contentAlignment = if (isFirstRow) RemoteAlignment.TopEnd else RemoteAlignment.CenterEnd,
+  ) {
+    RemoteRow(
+      modifier = RemoteModifier.fillMaxWidth(),
+      horizontalArrangement = RemoteArrangement.End,
+      verticalAlignment = RemoteAlignment.Bottom,
+    ) {
+      RemoteText(
+        text = hourNumText.rs,
+        color = onSurfaceVariantColor.rc,
+        fontSize = 12.rsp,
+        fontWeight = FontWeight.Bold,
+        fontFamily = GoogleSansRemoteFontFamily,
+        maxLines = 1,
+        overflow = TextOverflow.Visible,
+      )
+      RemoteText(
+        text = amPmText.rs,
+        modifier = RemoteModifier.padding(1.5f.rdp, 0.rdp, 0.rdp, 1.rdp),
+        color = onSurfaceVariantColor.rc,
+        fontSize = 9.rsp,
+        fontWeight = FontWeight.Normal,
+        fontFamily = GoogleSansRemoteFontFamily,
+        maxLines = 1,
+        overflow = TextOverflow.Visible,
+      )
+    }
+  }
+}
+
+@RemoteComposable
+@Composable
+private fun RemoteNowPill(
+  modifier: RemoteModifier,
+  pillWidthDp: Float,
+  pillHeightDp: Float,
+  currentTimeFormatted: String,
+  palette: WidgetPalette,
+) {
+  RemoteBox(
+    modifier =
+      modifier
+        .width(pillWidthDp.rdp)
+        .height(pillHeightDp.rdp)
+        .clip(RemoteRoundedCornerShape((pillHeightDp * 0.5f).rdp))
+        .background(palette.primary.rc),
+    contentAlignment = RemoteAlignment.Center,
+  ) {
+    RemoteText(
+      text = currentTimeFormatted.rs,
+      color = palette.onPrimary.rc,
+      fontSize = 11.rsp,
+      fontWeight = FontWeight.Bold,
+      fontFamily = GoogleSansRemoteFontFamily,
+      textAlign = TextAlign.Center,
+      maxLines = 1,
+      overflow = TextOverflow.Visible,
+    )
+  }
+}
+
+@RemoteComposable
+@Composable
+private fun RemoteSingleDayTimelineSection(
+  colSpec: RemoteDayColumnSpec,
+  currentTimeHour: Float,
+  currentTimeFormatted: String,
+  compactDateHeader: Boolean,
+  showWeekNumber: Boolean,
+  showDayDivider: Boolean,
+  widgetRequestOffset: Int,
+  palette: WidgetPalette,
+  gutterWidthDp: Float,
+  timelineWidthDp: Float,
+  gridWidthDp: Float,
+  hourHeightDp: Float,
+) {
+  val hourCount = (colSpec.windowEndHour - colSpec.windowStartHour).coerceAtLeast(2)
+  val timelineHeightDp = hourCount * hourHeightDp
+  val allDayCardHeightDp = (hourHeightDp * 0.5f - 2f).coerceAtLeast(26f)
+  val eventGeometries = colSpec.computeNativeEventGeometries(gutterWidthDp, gridWidthDp, hourHeightDp)
+  val hasAllDayEvents = colSpec.allDayEvents.isNotEmpty()
+  val dayBaseRequestCode = widgetRequestOffset + 10_000 + (colSpec.dayIndex + 20) * 1_000
+  val openCalendarDayAction =
+    pendingActivityAction(dayBaseRequestCode) { CalendarRepository.buildOpenCalendarDayIntent(colSpec.dayStartMillis, it) }
+
+  RemoteColumn(
+    modifier =
+      RemoteModifier.fillMaxWidth()
+        .padding(0.rdp, if (colSpec.monthHeaderLabel != null) 0.rdp else 4.rdp, 0.rdp, 4.rdp),
+    verticalArrangement = RemoteArrangement.Top,
+    horizontalAlignment = RemoteAlignment.Start,
+  ) {
+    if (colSpec.monthHeaderLabel != null) {
+      RemoteMonthHeaderRow(
+        monthLabel = colSpec.monthHeaderLabel,
+        monthYear = colSpec.monthHeaderYear,
+        dayStartMillis = colSpec.dayStartMillis,
+        showCreateEventButton = colSpec.showCreateEventButton,
+        monthHeaderRequestCode = dayBaseRequestCode + 900,
+        createEventRequestCode = widgetRequestOffset + 9000,
+        palette = palette,
+      )
+    }
+
+    if (!compactDateHeader) {
+      RemoteRow(
+        modifier = RemoteModifier.width(timelineWidthDp.rdp).padding(0.rdp, 2.rdp, 0.rdp, 4.rdp),
+        horizontalArrangement = RemoteArrangement.Start,
+        verticalAlignment = RemoteAlignment.CenterVertically,
+      ) {
+        RemoteBox(
+          modifier = RemoteModifier.width(gutterWidthDp.rdp).padding(0.rdp, 0.rdp, 4.rdp, 0.rdp),
+          contentAlignment = RemoteAlignment.CenterEnd,
+        ) {
+          if (showWeekNumber) RemoteWeekNumberGutterLabel(colSpec.weekNumberLabel, palette.onSurfaceVariant)
+        }
+        RemoteBox(
+          modifier =
+            RemoteModifier.width(gridWidthDp.rdp)
+              .clip(RemoteRoundedCornerShape(8.rdp))
+              .clickable(openCalendarDayAction)
+              .padding(2.rdp, 4.rdp),
+          contentAlignment = RemoteAlignment.CenterStart,
+        ) {
+          RemoteDayHeaderTitleRow(colSpec.dateSubtitle, 14f, 6f, colSpec.dayIndex == 0, palette)
+        }
+      }
+    }
+
+    if (hasAllDayEvents) {
+      RemoteRow(
+        modifier = RemoteModifier.width(timelineWidthDp.rdp).padding(0.rdp, 1.rdp, 0.rdp, 1.rdp),
+        horizontalArrangement = RemoteArrangement.Start,
+        verticalAlignment = RemoteAlignment.Top,
+      ) {
+        if (compactDateHeader) {
+          RemoteBox(
+            modifier = RemoteModifier.width(gutterWidthDp.rdp).clip(RemoteRoundedCornerShape(8.rdp)).clickable(openCalendarDayAction),
+            contentAlignment = RemoteAlignment.TopCenter,
+          ) {
+            RemoteDayGutterDateBadge(colSpec, palette)
+          }
+        } else {
+          RemoteBox(
+            modifier = RemoteModifier.width(gutterWidthDp.rdp).height(allDayCardHeightDp.rdp).padding(0.rdp, 0.rdp, 4.rdp, 0.rdp),
+            contentAlignment = RemoteAlignment.CenterEnd,
+          ) {
+            RemoteAllDayGutterLabel(palette.onSurfaceVariant)
+          }
+        }
+
+        RemoteColumn(
+          modifier = RemoteModifier.width(gridWidthDp.rdp),
+          verticalArrangement = RemoteArrangement.spacedBy(4.rdp),
+          horizontalAlignment = RemoteAlignment.Start,
+        ) {
+          for ((idx, allDay) in colSpec.allDayEvents.withIndex()) {
+            RemoteAllDayEventCard(allDay, colSpec.dayStartMillis, dayBaseRequestCode + 1 + idx, gridWidthDp, allDayCardHeightDp, palette)
+          }
+        }
+      }
+    }
+
+    RemoteBox(
+      modifier = RemoteModifier.width(timelineWidthDp.rdp).height(timelineHeightDp.rdp),
+      contentAlignment = RemoteAlignment.TopStart,
+    ) {
+      for (i in 0 until hourCount) {
+        val lineY = i * hourHeightDp
+        RemoteBox(
+          modifier =
+            RemoteModifier.offset(gutterWidthDp.rdp, (lineY + 1f).rdp)
+              .width(gridWidthDp.rdp)
+              .height((hourHeightDp - 2f).rdp)
+              .clip(RemoteRoundedCornerShape(6.rdp))
+              .background(palette.hourBlock.rc)
+        )
+        if (compactDateHeader && !hasAllDayEvents && i == 0) {
+          RemoteBox(
+            modifier =
+              RemoteModifier.offset(0.rdp, lineY.rdp)
+                .width(gutterWidthDp.rdp)
+                .clip(RemoteRoundedCornerShape(8.rdp))
+                .clickable(openCalendarDayAction),
+            contentAlignment = RemoteAlignment.TopCenter,
+          ) {
+            RemoteDayGutterDateBadge(colSpec, palette)
+          }
+        } else {
+          RemoteHourGutterLabel(colSpec.windowStartHour + i, i == 0, lineY, gutterWidthDp, palette.onSurfaceVariant)
+        }
+      }
+
+      for ((idx, geo) in eventGeometries.withIndex()) {
+        RemoteTimedEventBlock(geo, colSpec.dayStartMillis, dayBaseRequestCode + 200 + idx, palette)
+      }
+
+      if (colSpec.dayIndex == 0 && currentTimeHour in colSpec.windowStartHour.toFloat()..colSpec.windowEndHour.toFloat()) {
+        val pillHeightDp = 18f
+        val pillWidthDp = (gutterWidthDp - 2f).coerceAtLeast(32f)
+        val barWidthDp = (timelineWidthDp - pillWidthDp).coerceAtLeast(gridWidthDp)
+        val nowOffsetDp = ((currentTimeHour - colSpec.windowStartHour) * hourHeightDp - pillHeightDp * 0.5f).coerceAtLeast(0f)
+
+        RemoteRow(
+          modifier = RemoteModifier.offset(0.rdp, nowOffsetDp.rdp).width((pillWidthDp + barWidthDp).rdp).height(pillHeightDp.rdp),
+          horizontalArrangement = RemoteArrangement.Start,
+          verticalAlignment = RemoteAlignment.CenterVertically,
+        ) {
+          RemoteNowPill(RemoteModifier, pillWidthDp, pillHeightDp, currentTimeFormatted, palette)
+          RemoteBox(modifier = RemoteModifier.width(barWidthDp.rdp).height(2.rdp).background(palette.primary.rc))
+        }
+      }
+    }
+
+    if (showDayDivider) {
+      RemoteBox(
+        modifier = RemoteModifier.fillMaxWidth().padding(0.rdp, 10.rdp, 0.rdp, 0.rdp).height(1.rdp).background(palette.divider.rc)
+      )
+    }
+  }
+}
+
+@RemoteComposable
+@Composable
+private fun RemoteMultiDayColumnsContent(
+  modifier: RemoteModifier = RemoteModifier.fillMaxSize(),
+  visibleDays: List<RemoteDayColumnSpec>,
+  currentTimeHour: Float,
+  currentTimeFormatted: String,
+  showWeekNumber: Boolean,
+  pinAllDayEvents: Boolean,
+  widgetRequestOffset: Int,
+  palette: WidgetPalette,
+  gutterWidthDp: Float,
+  gridWidthDp: Float,
+  hourHeightDp: Float,
+) {
+  val firstDay = visibleDays.first()
+  val dayCount = visibleDays.size.coerceAtLeast(1)
+  val rawColWidthDp = gridWidthDp / dayCount.toFloat()
+  val needsHorizontalScroll = rawColWidthDp < 92f
+  val colWidthDp = if (needsHorizontalScroll) 96f else rawColWidthDp
+  val colGapDp = if (dayCount > 1) 4f else 0f
+  val cardWidthDp = (colWidthDp - colGapDp).coerceAtLeast(56f)
+  val totalSheetWidthDp = gutterWidthDp + dayCount * colWidthDp
+
+  val allDayCardHeightDp = (hourHeightDp * 0.5f - 2f).coerceAtLeast(26f)
+  val maxAllDayCount = visibleDays.maxOfOrNull { it.allDayEvents.size } ?: 0
+  val allDaySectionHeightDp =
+    if (maxAllDayCount > 0) maxAllDayCount * allDayCardHeightDp + (maxAllDayCount - 1) * 4f else 0f
+
+  val sharedStartH = firstDay.windowStartHour
+  val sharedEndH = firstDay.windowEndHour
+  val hourCount = (sharedEndH - sharedStartH).coerceAtLeast(2)
+  val timelineHeightDp = hourCount * hourHeightDp
+
+  val verticalScrollState = rememberRemoteScrollState()
+  val horizontalScrollState = if (needsHorizontalScroll) rememberRemoteScrollState() else null
+
+  RemoteColumn(
+    modifier = modifier,
+    verticalArrangement = RemoteArrangement.Top,
+    horizontalAlignment = RemoteAlignment.Start,
+  ) {
+    if (firstDay.monthHeaderLabel != null) {
+      RemoteMonthHeaderRow(
+        monthLabel = firstDay.monthHeaderLabel,
+        monthYear = firstDay.monthHeaderYear,
+        dayStartMillis = firstDay.dayStartMillis,
+        showCreateEventButton = true,
+        monthHeaderRequestCode = widgetRequestOffset + 9001,
+        createEventRequestCode = widgetRequestOffset + 9000,
+        palette = palette,
+      )
+    }
+
+    RemoteColumn(
+      modifier =
+        RemoteModifier.fillMaxWidth().weight(1f).let {
+          if (horizontalScrollState != null) it.horizontalScroll(horizontalScrollState) else it
+        },
+      verticalArrangement = RemoteArrangement.Top,
+      horizontalAlignment = RemoteAlignment.Start,
+    ) {
+      RemoteRow(
+        modifier =
+          RemoteModifier.width(totalSheetWidthDp.rdp)
+            .padding(0.rdp, if (firstDay.monthHeaderLabel == null) 4.rdp else 0.rdp, 0.rdp, 4.rdp),
+        horizontalArrangement = RemoteArrangement.Start,
+        verticalAlignment = RemoteAlignment.CenterVertically,
+      ) {
+        RemoteBox(
+          modifier = RemoteModifier.width(gutterWidthDp.rdp).padding(0.rdp, 0.rdp, 4.rdp, 0.rdp),
+          contentAlignment = RemoteAlignment.CenterEnd,
+        ) {
+          if (showWeekNumber) RemoteWeekNumberGutterLabel(firstDay.weekNumberLabel, palette.onSurfaceVariant)
+        }
+
+        for (colSpec in visibleDays) {
+          val dayBaseRequestCode = widgetRequestOffset + 50_000 + (colSpec.dayIndex + 20) * 1_000
+          val openDayAction =
+            pendingActivityAction(dayBaseRequestCode) { CalendarRepository.buildOpenCalendarDayIntent(colSpec.dayStartMillis, it) }
+          RemoteBox(
+            modifier =
+              RemoteModifier.width(colWidthDp.rdp)
+                .padding(0.rdp, 0.rdp, colGapDp.rdp, 0.rdp)
+                .clip(RemoteRoundedCornerShape(8.rdp))
+                .clickable(openDayAction)
+                .padding(2.rdp, 4.rdp),
+            contentAlignment = RemoteAlignment.CenterStart,
+          ) {
+            RemoteDayHeaderTitleRow(
+              dateSubtitle = colSpec.dateSubtitle,
+              fontSizeSp = if (cardWidthDp < 110f) 12.5f else 14f,
+              spacingDp = 5f,
+              isToday = colSpec.dayIndex == 0,
+              palette = palette,
+            )
+          }
+        }
+      }
+
+      if (pinAllDayEvents && maxAllDayCount > 0) {
+        RemoteColumnModeAllDaySection(
+          visibleDays, totalSheetWidthDp, gutterWidthDp, colWidthDp, colGapDp, cardWidthDp,
+          allDayCardHeightDp, allDaySectionHeightDp, widgetRequestOffset, palette, bottomGapDp = 3f,
+        )
+      }
+
+      RemoteColumn(
+        modifier = RemoteModifier.width(totalSheetWidthDp.rdp).weight(1f).verticalScroll(verticalScrollState),
+        verticalArrangement = RemoteArrangement.Top,
+        horizontalAlignment = RemoteAlignment.Start,
+      ) {
+        if (!pinAllDayEvents && maxAllDayCount > 0) {
+          RemoteColumnModeAllDaySection(
+            visibleDays, totalSheetWidthDp, gutterWidthDp, colWidthDp, colGapDp, cardWidthDp,
+            allDayCardHeightDp, allDaySectionHeightDp, widgetRequestOffset, palette, bottomGapDp = 1f,
+          )
+        }
+        val todayColIdx = visibleDays.indexOfFirst { it.dayIndex == 0 }
+        val nowInWindow = todayColIdx >= 0 && currentTimeHour in sharedStartH.toFloat()..sharedEndH.toFloat()
+        val pillHeightDp = 18f
+        val pillWidthDp = (gutterWidthDp - 2f).coerceAtLeast(32f)
+        val nowPillOffsetDp = ((currentTimeHour - sharedStartH) * hourHeightDp - pillHeightDp * 0.5f).coerceAtLeast(0f)
+        val nowLineOffsetDp = ((currentTimeHour - sharedStartH) * hourHeightDp - 1f).coerceAtLeast(0f)
+
+        RemoteRow(
+          modifier = RemoteModifier.width(totalSheetWidthDp.rdp).height(timelineHeightDp.rdp),
+          horizontalArrangement = RemoteArrangement.Start,
+          verticalAlignment = RemoteAlignment.Top,
+        ) {
+          RemoteBox(
+            modifier = RemoteModifier.width(gutterWidthDp.rdp).height(timelineHeightDp.rdp),
+            contentAlignment = RemoteAlignment.TopStart,
+          ) {
+            for (i in 0 until hourCount) {
+              RemoteHourGutterLabel(sharedStartH + i, i == 0, i * hourHeightDp, gutterWidthDp, palette.onSurfaceVariant)
+            }
+            if (nowInWindow && todayColIdx == 0) {
+              RemoteNowPill(
+                RemoteModifier.offset((gutterWidthDp - pillWidthDp).rdp, nowPillOffsetDp.rdp),
+                pillWidthDp, pillHeightDp, currentTimeFormatted, palette,
+              )
+            }
+          }
+
+          for ((colIdx, colSpec) in visibleDays.withIndex()) {
+            val dayBaseRequestCode = widgetRequestOffset + 50_000 + (colSpec.dayIndex + 20) * 1_000
+            val eventGeometries = colSpec.computeNativeEventGeometries(0f, cardWidthDp, hourHeightDp)
+
+            RemoteBox(
+              modifier = RemoteModifier.width(colWidthDp.rdp).height(timelineHeightDp.rdp),
+              contentAlignment = RemoteAlignment.TopStart,
+            ) {
+              for (i in 0 until hourCount) {
+                RemoteBox(
+                  modifier =
+                    RemoteModifier.offset(0.rdp, (i * hourHeightDp + 1f).rdp)
+                      .width(cardWidthDp.rdp)
+                      .height((hourHeightDp - 2f).rdp)
+                      .clip(RemoteRoundedCornerShape(6.rdp))
+                      .background(palette.hourBlock.rc)
+                )
+              }
+
+              for ((idx, geo) in eventGeometries.withIndex()) {
+                RemoteTimedEventBlock(geo, colSpec.dayStartMillis, dayBaseRequestCode + 200 + idx, palette)
+              }
+
+              if (nowInWindow) {
+                if (colIdx == todayColIdx - 1) {
+                  RemoteNowPill(
+                    RemoteModifier.offset((colWidthDp - pillWidthDp).rdp, nowPillOffsetDp.rdp),
+                    pillWidthDp, pillHeightDp, currentTimeFormatted, palette,
+                  )
+                } else if (colIdx == todayColIdx) {
+                  RemoteBox(
+                    modifier = RemoteModifier.offset(0.rdp, nowLineOffsetDp.rdp).width(cardWidthDp.rdp).height(2.rdp).background(palette.primary.rc)
+                  )
+                }
+              }
+            }
+          }
+        }
+        RemoteBox(modifier = RemoteModifier.width(totalSheetWidthDp.rdp).height(12.rdp))
+      }
+    }
+  }
+}
+
+@RemoteComposable
+@Composable
+private fun RemoteDayHeaderTitleRow(
+  dateSubtitle: String,
+  fontSizeSp: Float,
+  spacingDp: Float,
+  isToday: Boolean,
+  palette: WidgetPalette,
+) {
+  RemoteRow(
+    modifier = RemoteModifier.fillMaxWidth(),
+    horizontalArrangement = RemoteArrangement.spacedBy(spacingDp.rdp),
+    verticalAlignment = RemoteAlignment.CenterVertically,
+  ) {
+    RemoteText(
+      text = dateSubtitle.rs,
+      color = palette.onSurface.rc,
+      fontSize = fontSizeSp.rsp,
+      fontWeight = FontWeight.Bold,
+      fontFamily = GoogleSansRemoteFontFamily,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+    )
+    if (isToday) {
+      RemoteBox(modifier = RemoteModifier.size(6.rdp).clip(RemoteCircleShape).background(palette.primary.rc))
+    }
+  }
+}
+
+@RemoteComposable
+@Composable
+private fun RemoteColumnModeAllDaySection(
+  visibleDays: List<RemoteDayColumnSpec>,
+  totalSheetWidthDp: Float,
+  gutterWidthDp: Float,
+  colWidthDp: Float,
+  colGapDp: Float,
+  cardWidthDp: Float,
+  allDayCardHeightDp: Float,
+  allDaySectionHeightDp: Float,
+  widgetRequestOffset: Int,
+  palette: WidgetPalette,
+  bottomGapDp: Float,
+) {
+  RemoteBox(modifier = RemoteModifier.width(totalSheetWidthDp.rdp).height(1.rdp))
+  RemoteRow(
+    modifier = RemoteModifier.width(totalSheetWidthDp.rdp).height(allDaySectionHeightDp.rdp),
+    horizontalArrangement = RemoteArrangement.Start,
+    verticalAlignment = RemoteAlignment.Top,
+  ) {
+    RemoteBox(
+      modifier = RemoteModifier.width(gutterWidthDp.rdp).height(allDaySectionHeightDp.rdp),
+      contentAlignment = RemoteAlignment.TopEnd,
+    ) {
+      RemoteBox(
+        modifier = RemoteModifier.fillMaxWidth().height(allDayCardHeightDp.rdp).padding(0.rdp, 0.rdp, 4.rdp, 0.rdp),
+        contentAlignment = RemoteAlignment.CenterEnd,
+      ) {
+        RemoteAllDayGutterLabel(palette.onSurfaceVariant)
+      }
+    }
+
+    for (colSpec in visibleDays) {
+      val dayBaseRequestCode = widgetRequestOffset + 50_000 + (colSpec.dayIndex + 20) * 1_000
+      RemoteBox(
+        modifier = RemoteModifier.width(colWidthDp.rdp).height(allDaySectionHeightDp.rdp).padding(0.rdp, 0.rdp, colGapDp.rdp, 0.rdp),
+        contentAlignment = RemoteAlignment.TopStart,
+      ) {
+        RemoteColumn(
+          modifier = RemoteModifier.width(cardWidthDp.rdp),
+          verticalArrangement = RemoteArrangement.spacedBy(4.rdp),
+          horizontalAlignment = RemoteAlignment.Start,
+        ) {
+          for ((allDayIdx, allDay) in colSpec.allDayEvents.withIndex()) {
+            RemoteAllDayEventCard(allDay, colSpec.dayStartMillis, dayBaseRequestCode + 1 + allDayIdx, cardWidthDp, allDayCardHeightDp, palette)
+          }
+        }
+      }
+    }
+  }
+  RemoteBox(modifier = RemoteModifier.width(totalSheetWidthDp.rdp).height(bottomGapDp.rdp))
+}
+
+@RemoteComposable
+@Composable
+private fun RemoteEventRightIconsColumn(
+  isRepeating: Boolean,
+  isUnacceptedInvite: Boolean,
+  blockHeightDp: Float,
+  tint: Color,
+) {
+  if (!isRepeating && !isUnacceptedInvite) return
+  val compactIconStack = isRepeating && isUnacceptedInvite && blockHeightDp < 34f
+  val iconSizeDp = if (compactIconStack) 9.5f else 11f
+  val iconGapDp = if (compactIconStack) 1f else 2f
+  val iconTopPadDp = if (compactIconStack) 0f else 2f
+  val iconCount = (if (isRepeating) 1 else 0) + (if (isUnacceptedInvite) 1 else 0)
+  val colHeightDp = iconTopPadDp + iconCount * iconSizeDp + (iconCount - 1).coerceAtLeast(0) * iconGapDp
+
+  RemoteColumn(
+    modifier = RemoteModifier.width((iconSizeDp + 4f).rdp).height(colHeightDp.rdp).padding(4.rdp, iconTopPadDp.rdp, 0.rdp, 0.rdp),
+    verticalArrangement = RemoteArrangement.spacedBy(iconGapDp.rdp),
+    horizontalAlignment = RemoteAlignment.CenterHorizontally,
+  ) {
+    if (isRepeating) {
+      RemoteBasicIcon(MaterialRepeatRemoteIcon, "Repeating event".rs, RemoteModifier.size(iconSizeDp.rdp), tint.rc)
+    }
+    if (isUnacceptedInvite) {
+      RemoteBasicIcon(MaterialGroupRemoteIcon, "Invited event".rs, RemoteModifier.size(iconSizeDp.rdp), tint.rc)
+    }
+  }
+}
+
+@RemoteComposable
+@Composable
+private fun RemoteAllDayEventCard(
+  allDay: CalendarEvent,
+  dayStartMillis: Long,
+  requestCode: Int,
+  cardWidthDp: Float,
+  cardHeightDp: Float,
+  palette: WidgetPalette,
+) {
+  val colors = palette.cardColors(allDay.rawCalendarColor, allDay.isUnacceptedInvite)
+  val openAllDayAction =
+    pendingActivityAction(requestCode) {
+      CalendarRepository.buildOpenEventIntent(allDay.systemEventId, allDay.beginMillis, allDay.endMillis, dayStartMillis, it)
+    }
+
+  RemoteBox(
+    modifier =
+      RemoteModifier.width(cardWidthDp.rdp)
+        .height(cardHeightDp.rdp)
+        .clip(RemoteRoundedCornerShape(8.rdp))
+        .background(colors.bg.rc)
+        .clickable(openAllDayAction)
+        .padding(6.rdp, 2.5f.rdp),
+    contentAlignment = RemoteAlignment.TopStart,
+  ) {
+    RemoteRow(
+      modifier = RemoteModifier.fillMaxSize(),
+      horizontalArrangement = RemoteArrangement.SpaceBetween,
+      verticalAlignment = RemoteAlignment.Top,
+    ) {
+      RemoteText(
+        text = allDay.title.rs,
+        modifier = RemoteModifier.weight(1f),
+        color = colors.fg.rc,
+        fontSize = 14.rsp,
+        fontWeight = FontWeight.Bold,
+        fontFamily = GoogleSansRemoteFontFamily,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+      RemoteEventRightIconsColumn(allDay.isRepeating, allDay.isUnacceptedInvite, cardHeightDp, colors.fg)
+    }
+  }
+}
+
+@RemoteComposable
+@Composable
+private fun RemoteTimedEventBlock(
+  geo: NativeEventBlockGeometry,
+  dayStartMillis: Long,
+  requestCode: Int,
+  palette: WidgetPalette,
+) {
+  val ev = geo.placement.event
+  val colors = palette.cardColors(ev.rawCalendarColor, ev.isUnacceptedInvite)
+  val shape = RemoteRoundedCornerShape(8.rdp)
+  val openEventAction =
+    pendingActivityAction(requestCode) {
+      CalendarRepository.buildOpenEventIntent(ev.systemEventId, ev.beginMillis, ev.endMillis, dayStartMillis, it)
+    }
+
+  RemoteBox(
+    modifier =
+      RemoteModifier.offset(geo.xOffsetDp.rdp, geo.yOffsetDp.rdp)
+        .width(geo.widthDp.rdp)
+        .height(geo.heightDp.rdp)
+        .clip(shape)
+        .background(colors.bg.rc)
+        .border(EVENT_BORDER_WIDTH_DP.rdp, colors.border.rc, shape)
+        .clickable(openEventAction)
+        .padding(6.rdp, 2.5f.rdp),
+    contentAlignment = RemoteAlignment.TopStart,
+  ) {
+    RemoteRow(
+      modifier = RemoteModifier.fillMaxSize(),
+      horizontalArrangement = RemoteArrangement.SpaceBetween,
+      verticalAlignment = RemoteAlignment.Top,
+    ) {
+      RemoteColumn(
+        modifier = RemoteModifier.weight(1f),
+        verticalArrangement = RemoteArrangement.spacedBy(1.rdp),
+        horizontalAlignment = RemoteAlignment.Start,
+      ) {
+        RemoteText(
+          text = ev.title.rs,
+          modifier = RemoteModifier.fillMaxWidth(),
+          color = colors.fg.rc,
+          fontSize = 14.rsp,
+          fontWeight = FontWeight.Bold,
+          fontFamily = GoogleSansRemoteFontFamily,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+
+        val cleanLocation = ev.location.trim()
+        val showLocation = cleanLocation.isNotEmpty() && geo.heightDp >= 35f
+        val showTimeSubtitle =
+          (cleanLocation.isEmpty() && geo.heightDp >= 35f) ||
+            (cleanLocation.isNotEmpty() && geo.heightDp >= 48f)
+
+        if (showLocation) RemoteEventSubtitleRow(MaterialLocationPinRemoteIcon, cleanLocation, colors.fg)
+        if (showTimeSubtitle) RemoteEventSubtitleRow(MaterialClockRemoteIcon, ev.formattedTimeRange(), colors.fg)
+      }
+
+      RemoteEventRightIconsColumn(ev.isRepeating, ev.isUnacceptedInvite, geo.heightDp, colors.fg)
+    }
+  }
+}
+
+@RemoteComposable
+@Composable
+private fun RemoteEventSubtitleRow(icon: RemoteImageVector, text: String, tint: Color) {
+  RemoteRow(
+    modifier = RemoteModifier.fillMaxWidth(),
+    horizontalArrangement = RemoteArrangement.spacedBy(3.rdp),
+    verticalAlignment = RemoteAlignment.CenterVertically,
+  ) {
+    RemoteBasicIcon(icon, null, RemoteModifier.size(10.rdp), tint.rc)
+    RemoteText(
+      text = text.rs,
+      modifier = RemoteModifier.weight(1f),
+      color = tint.rc,
+      fontSize = 11.5f.rsp,
+      fontWeight = FontWeight.Medium,
+      fontFamily = GoogleSansRemoteFontFamily,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+    )
+  }
+}
+
+@RemoteComposable
+@Composable
+private fun RemoteAllDayGutterLabel(onSurfaceVariantColor: Color) {
+  RemoteText(
+    text = "all day".rs,
+    color = onSurfaceVariantColor.rc,
+    fontSize = 9.5f.rsp,
+    fontWeight = FontWeight.Medium,
+    fontFamily = GoogleSansRemoteFontFamily,
+    textAlign = TextAlign.End,
+    maxLines = 1,
+    overflow = TextOverflow.Visible,
+  )
+}
+
+@RemoteComposable
+@Composable
+private fun RemoteWeekNumberGutterLabel(weekNumberLabel: String, onSurfaceVariantColor: Color) {
+  RemoteText(
+    text = weekNumberLabel.rs,
+    color = onSurfaceVariantColor.rc,
+    fontSize = 10.rsp,
+    fontWeight = FontWeight.Medium,
+    fontFamily = GoogleSansRemoteFontFamily,
+    textAlign = TextAlign.End,
+    maxLines = 1,
+    overflow = TextOverflow.Visible,
+  )
+}
+
+@RemoteComposable
+@Composable
+private fun RemoteDayGutterDateBadge(colSpec: RemoteDayColumnSpec, palette: WidgetPalette) {
+  RemoteColumn(
+    modifier = RemoteModifier.fillMaxWidth(),
+    verticalArrangement = RemoteArrangement.spacedBy(1.rdp),
+    horizontalAlignment = RemoteAlignment.CenterHorizontally,
+  ) {
+    RemoteText(
+      text = colSpec.headerDayOfWeek.rs,
+      modifier = RemoteModifier.fillMaxWidth(),
+      color = palette.onSurfaceVariant.rc,
+      fontSize = 11.rsp,
+      fontWeight = FontWeight.Bold,
+      fontFamily = GoogleSansRemoteFontFamily,
+      textAlign = TextAlign.Center,
+      maxLines = 1,
+      overflow = TextOverflow.Visible,
+    )
+    RemoteText(
+      text = colSpec.headerDayNumber.rs,
+      modifier = RemoteModifier.fillMaxWidth(),
+      color = palette.onSurface.rc,
+      fontSize = 16.rsp,
+      fontWeight = FontWeight.Bold,
+      fontFamily = GoogleSansRemoteFontFamily,
+      textAlign = TextAlign.Center,
+      maxLines = 1,
+      overflow = TextOverflow.Visible,
+    )
+    if (colSpec.dayIndex == 0) {
+      RemoteBox(modifier = RemoteModifier.size(6.rdp).clip(RemoteCircleShape).background(palette.primary.rc))
+    }
+  }
+}
