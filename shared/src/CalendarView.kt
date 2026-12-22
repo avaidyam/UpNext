@@ -22,6 +22,8 @@ import androidx.compose.remote.creation.compose.capture.RemoteImageVector
 import androidx.compose.remote.creation.compose.capture.captureSingleRemoteDocument
 import androidx.compose.remote.creation.compose.capture.RemoteWriterEvents
 import androidx.compose.remote.creation.compose.capture.toRemoteImageVector
+import androidx.compose.remote.creation.RemoteComposeWriterAndroid
+import androidx.compose.remote.creation.profile.Profile
 import androidx.compose.remote.creation.profile.RcPlatformProfiles
 import androidx.compose.remote.creation.compose.layout.RemoteAlignment
 import androidx.compose.remote.creation.compose.layout.RemoteArrangement
@@ -188,6 +190,18 @@ data class CapturedRemoteDayWidget(
   val widgetHeightDp: Float,
 )
 
+private val LauncherWidgetProfile: Profile =
+  RcPlatformProfiles.WIDGETS_V7.let { base ->
+    Profile(
+      base.apiLevel,
+      base.operationsProfiles,
+      base.platform,
+      { base.supportedOperations },
+    ) { displayInfo, profile, writerCallback ->
+      RemoteComposeWriterAndroid(displayInfo, null, profile, writerCallback)
+    }
+  }
+
 suspend fun captureRemoteDayWidget(
   context: Context,
   document: RemoteDayViewDocument,
@@ -211,7 +225,7 @@ suspend fun captureRemoteDayWidget(
       captureSingleRemoteDocument(
         context = appCtx,
         creationDisplayInfo = RemoteCreationDisplayInfo(widthPx, heightPx, densityDpi),
-        profile = RcPlatformProfiles.WIDGETS_V6,
+        profile = LauncherWidgetProfile,
         writerEvents = RemoteWriterEvents(),
         savedState = null,
       ) {
