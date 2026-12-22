@@ -233,8 +233,8 @@ fun WearWidgetSettingsScreen(onDone: () -> Unit) {
         object : ContentObserver(Handler(Looper.getMainLooper())) {
           override fun onChange(selfChange: Boolean) = scheduleRefresh(debounceMs = 350L)
         }
-      runCatching { appCtx.contentResolver.registerContentObserver(CalendarContract.CONTENT_URI, true, contentObserver) }
-      runCatching {
+      val _ = runCatching { appCtx.contentResolver.registerContentObserver(CalendarContract.CONTENT_URI, true, contentObserver) }
+      val _ = runCatching {
         appCtx.contentResolver.registerContentObserver(
           CalendarRepository.WEARABLE_CALENDAR_CONTENT_URI,
           true,
@@ -242,7 +242,7 @@ fun WearWidgetSettingsScreen(onDone: () -> Unit) {
         )
       }
       onDispose {
-        runCatching { appCtx.contentResolver.unregisterContentObserver(contentObserver) }
+        val _ = runCatching { appCtx.contentResolver.unregisterContentObserver(contentObserver) }
       }
     }
   }

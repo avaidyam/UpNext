@@ -6,6 +6,7 @@ activity-compose = "1.13.1"
 core-ktx = "1.19.1"
 lifecycle = "2.11.1"
 coroutines = "1.11.0"
+serialization-json = "1.8.1"
 wear-compose = "1.8.0-beta01"
 remote-foundation = "1.0.0-alpha09"
 remote-compose = "1.0.0-alpha26"
@@ -20,6 +21,7 @@ compose-ui = { group = "androidx.compose.ui", name = "ui" }
 core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "core-ktx" }
 lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization-json" }
 compose-remote-foundation = { group = "androidx.compose.remote.foundation", name = "foundation", version.ref = "remote-foundation" }
 compose-remote-creation-compose = { group = "androidx.compose.remote", name = "remote-creation-compose", version.ref = "remote-compose" }
 compose-remote-player-compose = { group = "androidx.compose.remote", name = "remote-player-compose", version.ref = "remote-compose" }
@@ -33,3 +35,4 @@ wear-compose-material3 = { group = "androidx.wear.compose", name = "compose-mate
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

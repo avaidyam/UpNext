@@ -57,6 +57,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 val wearWidgetScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 val WEAR_CALENDAR_PERMISSIONS = arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)
@@ -135,7 +136,7 @@ private fun BroadcastReceiver.runAsyncWearWork(context: Context) {
   val pendingResult = goAsync()
   wearWidgetScope.launch {
     try {
-      DayBlockWearWidget().triggerUpdateAll(appCtx)
+      withTimeoutOrNull(9_000L) { DayBlockWearWidget().triggerUpdateAll(appCtx) }
     } finally {
       pendingResult.finish()
     }

@@ -183,14 +183,14 @@ fun FloatingWidgetSettingsSheet(
         override fun onChange(selfChange: Boolean) = refresh()
       }
     if (CalendarRepository.hasReadCalendarPermission(appCtx)) {
-      runCatching { appCtx.contentResolver.registerContentObserver(CalendarContract.CONTENT_URI, true, contentObserver) }
+      val _ = runCatching { appCtx.contentResolver.registerContentObserver(CalendarContract.CONTENT_URI, true, contentObserver) }
     }
     val lifecycleObserver = LifecycleEventObserver { _, event ->
       if (event == Lifecycle.Event.ON_RESUME) refresh()
     }
     lifecycleOwner.lifecycle.addObserver(lifecycleObserver)
     onDispose {
-      runCatching { appCtx.contentResolver.unregisterContentObserver(contentObserver) }
+      val _ = runCatching { appCtx.contentResolver.unregisterContentObserver(contentObserver) }
       lifecycleOwner.lifecycle.removeObserver(lifecycleObserver)
     }
   }

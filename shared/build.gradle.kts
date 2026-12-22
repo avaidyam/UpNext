@@ -1,6 +1,7 @@
 plugins {
   alias(libs.plugins.android.library)
   alias(libs.plugins.kotlin.compose)
+  alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -39,4 +40,5 @@ dependencies {
   api(libs.compose.remote.foundation)
   api(libs.compose.remote.creation.compose)
   api(libs.core.ktx)
+  api(libs.kotlinx.serialization.json)
 }

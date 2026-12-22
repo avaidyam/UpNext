@@ -70,6 +70,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 // ============================================================================
 // 1. MATERIAL 3 EXPRESSIVE THEME
@@ -167,7 +168,7 @@ private fun BroadcastReceiver.runAsyncWidgetWork(block: suspend () -> Unit) {
   val pendingResult = goAsync()
   appWidgetScope.launch {
     try {
-      block()
+      withTimeoutOrNull(9_000L) { block() }
     } finally {
       pendingResult.finish()
     }
@@ -238,13 +239,11 @@ suspend fun updateDayBlockAppWidgets(
     var fallbackErrorMsg: String? = null
     for (size in sizeCandidates) {
       captureRemoteDayWidget(appCtx, document, selectedCalendars.size, scheme, size.width, size.height, appWidgetId)
-        .fold(
-          onSuccess = { capturedBySize[size] = buildDrawInstructionRemoteViews(it.capturedDocument) },
-          onFailure = { err ->
-            fallbackErrorMsg = "Capture error: ${err.message ?: err::class.java.simpleName}"
-            Log.e(TAG_WIDGET, "Failed updating appWidgetId=$appWidgetId size=$size", err)
-          },
-        )
+        .onSuccess { capturedBySize[size] = buildDrawInstructionRemoteViews(it.capturedDocument) }
+        .onFailure { err ->
+          fallbackErrorMsg = "Capture error: ${err.message ?: err::class.java.simpleName}"
+          Log.e(TAG_WIDGET, "Failed updating appWidgetId=$appWidgetId size=$size", err)
+        }
     }
 
     val remoteViewsToApply =

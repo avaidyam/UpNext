@@ -18,11 +18,15 @@ import android.util.Log
 import androidx.compose.runtime.Immutable
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Date
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.time.temporal.WeekFields
 import java.util.Locale
-import java.util.TimeZone
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -30,7 +34,8 @@ import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
-import org.json.JSONObject
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 
 // ============================================================================
 // CALENDAR MODELS, TIMELINE LAYOUT ENGINE & SYSTEM CALENDAR REPOSITORY
@@ -49,6 +54,7 @@ private val UNACCEPTED_ATTENDEE_STATUSES =
   )
 
 @Immutable
+@Serializable
 data class WidgetConfig(
   val showAllDayEvents: Boolean = true,
   val daysBeforeToday: Int = 0,
@@ -297,13 +303,13 @@ object CalendarRepository {
   fun hasWriteCalendarPermission(context: Context): Boolean =
     hasPermission(context, Manifest.permission.WRITE_CALENDAR)
 
+  private val configJson = Json { ignoreUnknownKeys = true }
+
   fun currentSystemTimeHour(): Float =
-    Calendar.getInstance().let {
-      it.get(Calendar.HOUR_OF_DAY) + it.get(Calendar.MINUTE) / 60f + it.get(Calendar.SECOND) / 3600f
-    }
+    LocalTime.now().let { it.hour + it.minute / 60f + it.second / 3600f }
 
   fun currentSystemTimeFormatted(): String =
-    SimpleDateFormat("h:mm", Locale.getDefault()).format(Date())
+    LocalTime.now().format(DateTimeFormatter.ofPattern("h:mm", Locale.getDefault()))
 
   fun isValidWidgetId(appWidgetId: Int): Boolean =
     appWidgetId > 0 && appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID
@@ -350,21 +356,8 @@ object CalendarRepository {
     appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID,
   ): WidgetConfig {
     val raw = prefs(context).getString(widgetKey(KEY_WIDGET_CONFIG, appWidgetId), null) ?: return WidgetConfig()
-    return runCatching {
-      val json = JSONObject(raw)
-      WidgetConfig(
-        showAllDayEvents = json.optBoolean("showAllDayEvents", true),
-        daysBeforeToday = json.optInt("daysBeforeToday", 0),
-        daysAfterToday = json.optInt("daysAfterToday", 13),
-        compactDateHeader = json.optBoolean("compactDateHeader", true),
-        continuousScroll = json.optBoolean("continuousScroll", true),
-        showWeekNumber = json.optBoolean("showWeekNumber", false),
-        pinAllDayEvents = json.optBoolean("pinAllDayEvents", true),
-        hideMonthHeader = json.optBoolean("hideMonthHeader", false),
-        showFull24Hours = json.optBoolean("showFull24Hours", false),
-        hourHeightDp = json.optDouble("hourHeightDp", DEFAULT_HOUR_HEIGHT_DP.toDouble()).toFloat(),
-      ).normalized()
-    }.getOrDefault(WidgetConfig())
+    return runCatching { configJson.decodeFromString<WidgetConfig>(raw).normalized() }
+      .getOrDefault(WidgetConfig())
   }
 
   fun saveWidgetConfig(
@@ -372,21 +365,9 @@ object CalendarRepository {
     config: WidgetConfig,
     appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID,
   ) {
-    val n = config.normalized()
-    val json =
-      JSONObject().apply {
-        put("showAllDayEvents", n.showAllDayEvents)
-        put("daysBeforeToday", n.daysBeforeToday)
-        put("daysAfterToday", n.daysAfterToday)
-        put("compactDateHeader", n.compactDateHeader)
-        put("continuousScroll", n.continuousScroll)
-        put("showWeekNumber", n.showWeekNumber)
-        put("pinAllDayEvents", n.pinAllDayEvents)
-        put("hideMonthHeader", n.hideMonthHeader)
-        put("showFull24Hours", n.showFull24Hours)
-        put("hourHeightDp", n.hourHeightDp.toDouble())
-      }
-    prefs(context).edit { putString(widgetKey(KEY_WIDGET_CONFIG, appWidgetId), json.toString()) }
+    prefs(context).edit {
+      putString(widgetKey(KEY_WIDGET_CONFIG, appWidgetId), configJson.encodeToString(config.normalized()))
+    }
   }
 
   private fun Cursor.optNonEmpty(col: Int): String? =
@@ -426,7 +407,7 @@ object CalendarRepository {
         CalendarContract.Calendars.CALENDAR_COLOR,
         CalendarContract.Calendars.SYNC_EVENTS,
       )
-    runCatching {
+    val _ = runCatching {
       context.contentResolver
         .query(
           CalendarContract.Calendars.CONTENT_URI,
@@ -666,22 +647,13 @@ object CalendarRepository {
     return updatedAnySyncFlag
   }
 
-  private fun Calendar.setTimeOfDay(hour: Int = 0): Calendar = apply {
-    set(Calendar.HOUR_OF_DAY, hour)
-    set(Calendar.MINUTE, 0)
-    set(Calendar.SECOND, 0)
-    set(Calendar.MILLISECOND, 0)
-  }
-
-  private fun utcToLocalMidnight(utcMillis: Long): Long {
-    val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { timeInMillis = utcMillis }
-    return Calendar.getInstance()
-      .apply {
-        set(utc.get(Calendar.YEAR), utc.get(Calendar.MONTH), utc.get(Calendar.DAY_OF_MONTH))
-        setTimeOfDay(0)
-      }
-      .timeInMillis
-  }
+  private fun utcToLocalMidnight(utcMillis: Long): Long =
+    Instant.ofEpochMilli(utcMillis)
+      .atZone(ZoneOffset.UTC)
+      .toLocalDate()
+      .atStartOfDay(ZoneId.systemDefault())
+      .toInstant()
+      .toEpochMilli()
 
   private fun collectEventsFromCursor(
     cursor: Cursor,
@@ -783,11 +755,12 @@ object CalendarRepository {
 
           val clippedBegin = max(beginMs, dayStart)
           val clippedEnd = min(endMs, dayEnd)
-          val startCal = Calendar.getInstance().apply { timeInMillis = clippedBegin }
-          val endCal = Calendar.getInstance().apply { timeInMillis = clippedEnd }
-          val sHour = startCal.get(Calendar.HOUR_OF_DAY) + startCal.get(Calendar.MINUTE) / 60f
-          val endH = endCal.get(Calendar.HOUR_OF_DAY)
-          val endM = endCal.get(Calendar.MINUTE)
+          val zone = ZoneId.systemDefault()
+          val startTime = Instant.ofEpochMilli(clippedBegin).atZone(zone)
+          val endTime = Instant.ofEpochMilli(clippedEnd).atZone(zone)
+          val sHour = startTime.hour + startTime.minute / 60f
+          val endH = endTime.hour
+          val endM = endTime.minute
           val eHourRaw = if (clippedEnd == dayEnd && endH == 0 && endM == 0) 24f else endH + endM / 60f
           val eHour = max(eHourRaw, sHour + 0.35f).coerceAtMost(24f)
 
@@ -825,13 +798,11 @@ object CalendarRepository {
     val clampedAfter = daysAfterToday.coerceIn(0, 13)
     val totalDays = clampedBefore + 1 + clampedAfter
 
-    val rangeStartCal =
-      Calendar.getInstance().setTimeOfDay(0).apply {
-        if (clampedBefore > 0) add(Calendar.DAY_OF_YEAR, -clampedBefore)
-      }
-    val rangeStartMillis = rangeStartCal.timeInMillis
+    val zone = ZoneId.systemDefault()
+    val rangeStartDate = LocalDate.now(zone).minusDays(clampedBefore.toLong())
+    val rangeStartMillis = rangeStartDate.atStartOfDay(zone).toInstant().toEpochMilli()
     val dayBoundaries = LongArray(totalDays + 1) { slot ->
-      (rangeStartCal.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, slot) }.timeInMillis
+      rangeStartDate.plusDays(slot.toLong()).atStartOfDay(zone).toInstant().toEpochMilli()
     }
     val queryBeginMillis = rangeStartMillis - 24 * 3600_000L
     val queryEndMillis = dayBoundaries[totalDays] + 24 * 3600_000L
@@ -871,7 +842,7 @@ object CalendarRepository {
       val selection = "${CalendarContract.Instances.CALENDAR_ID} IN (${standardSelectedIds.joinToString(",")})"
       val pendingInviteChecks = mutableMapOf<Long, PendingInviteMeta>()
 
-      runCatching {
+      val _ = runCatching {
         context.contentResolver
           .query(
             queryUri,
@@ -978,7 +949,7 @@ object CalendarRepository {
     val unacceptedIds = mutableSetOf<Long>()
     val resolvedIds = mutableSetOf<Long>()
 
-    runCatching {
+    val _ = runCatching {
       context.contentResolver
         .query(
           eventsUri,
@@ -1005,7 +976,7 @@ object CalendarRepository {
 
     val remainingIds = pendingInviteChecks.keys - resolvedIds
     if (remainingIds.isNotEmpty()) {
-      runCatching {
+      val _ = runCatching {
         context.contentResolver
           .query(
             attendeesUri,
@@ -1073,11 +1044,14 @@ object CalendarRepository {
     currentTimeHour: Float = currentSystemTimeHour(),
   ): RemoteDayViewDocument {
     val cfg = config.normalized()
-    val todayCal = Calendar.getInstance()
-    val dayOfWeekShortFmt = SimpleDateFormat("EEE", Locale.getDefault())
-    val fullDateFmt = SimpleDateFormat("EEE, MMM d", Locale.getDefault())
-    val monthOnlyFmt = SimpleDateFormat("MMMM", Locale.getDefault())
-    val yearOnlyFmt = SimpleDateFormat("yyyy", Locale.getDefault())
+    val zone = ZoneId.systemDefault()
+    val locale = Locale.getDefault()
+    val today = LocalDate.now(zone)
+    val weekFields = WeekFields.of(locale)
+    val dayOfWeekShortFmt = DateTimeFormatter.ofPattern("EEE", locale)
+    val fullDateFmt = DateTimeFormatter.ofPattern("EEE, MMM d", locale)
+    val monthOnlyFmt = DateTimeFormatter.ofPattern("MMMM", locale)
+    val yearOnlyFmt = DateTimeFormatter.ofPattern("yyyy", locale)
     var prevYear = -1
     var prevMonth = -1
 
@@ -1099,9 +1073,9 @@ object CalendarRepository {
 
     val days =
       (-cfg.daysBeforeToday..cfg.daysAfterToday).map { d ->
-        val dayCal = (todayCal.clone() as Calendar).apply { if (d != 0) add(Calendar.DAY_OF_YEAR, d) }
-        val calYear = dayCal.get(Calendar.YEAR)
-        val calMonth = dayCal.get(Calendar.MONTH)
+        val dayDate = today.plusDays(d.toLong())
+        val calYear = dayDate.year
+        val calMonth = dayDate.monthValue
         val showMonthHeader = !cfg.hideMonthHeader && ((d == -cfg.daysBeforeToday) || calYear != prevYear || calMonth != prevMonth)
         prevYear = calYear
         prevMonth = calMonth
@@ -1115,13 +1089,13 @@ object CalendarRepository {
 
         RemoteDayColumnSpec(
           dayIndex = d,
-          headerDayOfWeek = dayOfWeekShortFmt.format(dayCal.time),
-          headerDayNumber = dayCal.get(Calendar.DAY_OF_MONTH).toString(),
-          dateSubtitle = fullDateFmt.format(dayCal.time),
-          weekNumberLabel = "W${dayCal.get(Calendar.WEEK_OF_YEAR)}",
-          dayStartMillis = if (d == 0) System.currentTimeMillis() else (dayCal.clone() as Calendar).setTimeOfDay(8).timeInMillis,
-          monthHeaderLabel = if (showMonthHeader) monthOnlyFmt.format(dayCal.time) else null,
-          monthHeaderYear = if (showMonthHeader) yearOnlyFmt.format(dayCal.time) else null,
+          headerDayOfWeek = dayDate.format(dayOfWeekShortFmt),
+          headerDayNumber = dayDate.dayOfMonth.toString(),
+          dateSubtitle = dayDate.format(fullDateFmt),
+          weekNumberLabel = "W${dayDate.get(weekFields.weekOfWeekBasedYear())}",
+          dayStartMillis = if (d == 0) System.currentTimeMillis() else dayDate.atTime(8, 0).atZone(zone).toInstant().toEpochMilli(),
+          monthHeaderLabel = if (showMonthHeader) dayDate.format(monthOnlyFmt) else null,
+          monthHeaderYear = if (showMonthHeader) dayDate.format(yearOnlyFmt) else null,
           showCreateEventButton = (d == -cfg.daysBeforeToday),
           allDayEvents = if (cfg.showAllDayEvents) dayEvents.filter { it.isAllDay } else emptyList(),
           windowStartHour = startH,
@@ -1192,7 +1166,7 @@ object CalendarRepository {
   }
 
   fun buildCreateEventIntent(context: Context? = null): Intent {
-    val startMs = Calendar.getInstance().apply { add(Calendar.HOUR_OF_DAY, 1); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0) }.timeInMillis
+    val startMs = ZonedDateTime.now().plusHours(1).withMinute(0).withSecond(0).withNano(0).toInstant().toEpochMilli()
     val endMs = startMs + 3600_000L
     return firstResolvableIntent(
       context,
