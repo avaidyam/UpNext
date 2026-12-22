@@ -20,8 +20,8 @@ import androidx.compose.remote.creation.compose.capture.RemoteCapturedDocument
 import androidx.compose.remote.creation.compose.capture.RemoteCreationDisplayInfo
 import androidx.compose.remote.creation.compose.capture.RemoteImageVector
 import androidx.compose.remote.creation.compose.capture.captureSingleRemoteDocument
+import androidx.compose.remote.creation.compose.capture.RemoteWriterEvents
 import androidx.compose.remote.creation.compose.capture.toRemoteImageVector
-import androidx.compose.remote.creation.compose.capture.toRemoteProfile
 import androidx.compose.remote.creation.profile.RcPlatformProfiles
 import androidx.compose.remote.creation.compose.layout.RemoteAlignment
 import androidx.compose.remote.creation.compose.layout.RemoteArrangement
@@ -211,7 +211,9 @@ suspend fun captureRemoteDayWidget(
       captureSingleRemoteDocument(
         context = appCtx,
         creationDisplayInfo = RemoteCreationDisplayInfo(widthPx, heightPx, densityDpi),
-        profile = RcPlatformProfiles.WIDGETS_V6.toRemoteProfile(),
+        profile = RcPlatformProfiles.WIDGETS_V6,
+        writerEvents = RemoteWriterEvents(),
+        savedState = null,
       ) {
         DayBlockRemoteWidgetContent(document, selectedCalendarsCount, scheme, safeWidthDp, appWidgetId, emptyPromptIntent)
       }
