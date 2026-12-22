@@ -1,8 +1,0 @@
-com.avaidyam.upnext.app-pngs-0 /home/antigravity/avaidyam/UpNext/app/build/generated/res/pngs/debug
-com.avaidyam.upnext.app-updated_navigation_xml-1 /home/antigravity/avaidyam/UpNext/app/build/generated/updated_navigation_xml/debug
-com.avaidyam.upnext.app-packageDebugResources-2 /home/antigravity/avaidyam/UpNext/app/build/intermediates/incremental/debug/packageDebugResources/merged.dir
-com.avaidyam.upnext.app-packageDebugResources-3 /home/antigravity/avaidyam/UpNext/app/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
-com.avaidyam.upnext.app-debug-4 /home/antigravity/avaidyam/UpNext/app/build/intermediates/merged_res/debug/mergeDebugResources
-com.avaidyam.upnext.app-debug-5 /home/antigravity/avaidyam/UpNext/app/src/debug/res
-com.avaidyam.upnext.app-shared-6 /home/antigravity/avaidyam/UpNext/shared/res
-gradleHome-0 /home/antigravity/.gradle
