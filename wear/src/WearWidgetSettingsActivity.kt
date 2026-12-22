@@ -391,6 +391,7 @@ fun WearWidgetSettingsScreen(onDone: () -> Unit) {
         item(key = "opt_all_day", contentType = "switch") {
           WearConfigSwitch(
             label = "Show All Day Events",
+            description = "Banners above the grid",
             checkedProvider = { state.config.showAllDayEvents },
             onCheckedChange = { enabled -> updateConfig { it.copy(showAllDayEvents = enabled) } },
             transformation = rememberSurfaceTransformation(transformationSpec),
@@ -405,6 +406,7 @@ fun WearWidgetSettingsScreen(onDone: () -> Unit) {
         item(key = "opt_pin_all_day", contentType = "switch") {
           WearConfigSwitch(
             label = "Pin All Day to Top",
+            description = "Fixed in column mode",
             checkedProvider = { if (!state.config.continuousScroll) state.config.pinAllDayEvents else true },
             enabledProvider = { !state.config.continuousScroll },
             onCheckedChange = { pinned -> updateConfig { it.copy(pinAllDayEvents = pinned) } },
@@ -420,6 +422,7 @@ fun WearWidgetSettingsScreen(onDone: () -> Unit) {
         item(key = "opt_continuous_scroll", contentType = "switch") {
           WearConfigSwitch(
             label = "Continuous Scroll",
+            description = "Stack days vertically",
             checkedProvider = { state.config.continuousScroll },
             onCheckedChange = { continuous -> updateConfig { it.copy(continuousScroll = continuous) } },
             transformation = rememberSurfaceTransformation(transformationSpec),
@@ -434,6 +437,7 @@ fun WearWidgetSettingsScreen(onDone: () -> Unit) {
         item(key = "opt_compact_header", contentType = "switch") {
           WearConfigSwitch(
             label = "Compact Date Header",
+            description = "Day badge in gutter",
             checkedProvider = { if (state.config.continuousScroll) state.config.compactDateHeader else false },
             enabledProvider = { state.config.continuousScroll },
             onCheckedChange = { compact -> updateConfig { it.copy(compactDateHeader = compact) } },
@@ -449,6 +453,7 @@ fun WearWidgetSettingsScreen(onDone: () -> Unit) {
         item(key = "opt_week_number", contentType = "switch") {
           WearConfigSwitch(
             label = "Show Week Number",
+            description = "ISO week label in gutter",
             checkedProvider = {
               val enabled = !(state.config.continuousScroll && state.config.compactDateHeader)
               if (enabled) state.config.showWeekNumber else false
@@ -467,6 +472,7 @@ fun WearWidgetSettingsScreen(onDone: () -> Unit) {
         item(key = "opt_hide_month", contentType = "switch") {
           WearConfigSwitch(
             label = "Hide Month Header",
+            description = "Omit top month title",
             checkedProvider = { state.config.hideMonthHeader },
             onCheckedChange = { hide -> updateConfig { it.copy(hideMonthHeader = hide) } },
             transformation = rememberSurfaceTransformation(transformationSpec),
@@ -481,6 +487,7 @@ fun WearWidgetSettingsScreen(onDone: () -> Unit) {
         item(key = "opt_full_24h", contentType = "switch") {
           WearConfigSwitch(
             label = "Show Full 24 Hours",
+            description = "Midnight to midnight",
             checkedProvider = { state.config.showFull24Hours },
             onCheckedChange = { full24 -> updateConfig { it.copy(showFull24Hours = full24) } },
             transformation = rememberSurfaceTransformation(transformationSpec),
@@ -495,6 +502,7 @@ fun WearWidgetSettingsScreen(onDone: () -> Unit) {
         item(key = "opt_start_now", contentType = "switch") {
           WearConfigSwitch(
             label = "Start at Current Time",
+            description = "Today starts 1h before now",
             checkedProvider = { if (state.config.continuousScroll) state.config.startAtCurrentTime else false },
             enabledProvider = { state.config.continuousScroll },
             onCheckedChange = { startNow -> updateConfig { it.copy(startAtCurrentTime = startNow) } },
@@ -625,6 +633,7 @@ private fun WearCalendarCheckbox(
 @Composable
 private fun WearConfigSwitch(
   label: String,
+  description: String? = null,
   checkedProvider: () -> Boolean,
   onCheckedChange: (Boolean) -> Unit,
   transformation: SurfaceTransformation,
@@ -636,6 +645,7 @@ private fun WearConfigSwitch(
     onCheckedChange = onCheckedChange,
     enabled = enabledProvider(),
     label = { Text(label, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+    secondaryLabel = description?.let { text -> { Text(text, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
     transformation = transformation,
     modifier = modifier,
   )

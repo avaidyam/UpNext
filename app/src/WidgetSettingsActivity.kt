@@ -332,6 +332,7 @@ fun CalendarSelectionCard(
 @Composable
 private fun OptionSwitchRow(
   title: String,
+  description: String? = null,
   checked: Boolean,
   onCheckedChange: (Boolean) -> Unit,
   rowTestTag: String,
@@ -339,6 +340,7 @@ private fun OptionSwitchRow(
   enabled: Boolean = true,
 ) {
   val scheme = MaterialTheme.colorScheme
+  val alpha = if (enabled) 1f else 0.45f
   Surface(
     onClick = { if (enabled) onCheckedChange(!checked) },
     enabled = enabled,
@@ -349,15 +351,23 @@ private fun OptionSwitchRow(
     Row(
       modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
       verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.SpaceBetween,
+      horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-      Text(
-        text = title,
-        style = MaterialTheme.typography.bodyMedium,
-        fontWeight = FontWeight.Bold,
-        color = if (enabled) scheme.onSurface else scheme.onSurface.copy(alpha = 0.45f),
-        modifier = Modifier.weight(1f),
-      )
+      Column(modifier = Modifier.weight(1f)) {
+        Text(
+          text = title,
+          style = MaterialTheme.typography.bodyMedium,
+          fontWeight = FontWeight.Bold,
+          color = scheme.onSurface.copy(alpha = alpha),
+        )
+        if (description != null) {
+          Text(
+            text = description,
+            style = MaterialTheme.typography.labelSmall,
+            color = scheme.onSurfaceVariant.copy(alpha = alpha),
+          )
+        }
+      }
       Switch(
         checked = checked,
         onCheckedChange = { if (enabled) onCheckedChange(it) },
@@ -372,6 +382,7 @@ private fun OptionSwitchRow(
 @Composable
 private fun OptionSliderRow(
   title: String,
+  description: String? = null,
   valueText: String,
   value: Float,
   onValueChange: (Float) -> Unit,
@@ -395,6 +406,13 @@ private fun OptionSliderRow(
       ) {
         Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
         Text(valueText, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = scheme.primary)
+      }
+      if (description != null) {
+        Text(
+          text = description,
+          style = MaterialTheme.typography.labelSmall,
+          color = scheme.onSurfaceVariant,
+        )
       }
       Slider(
         state = sliderState,
@@ -428,6 +446,7 @@ fun DisplayOptionsCard(
 
       OptionSwitchRow(
         title = "Show All Day Events",
+        description = "Display all-day banners above the timed grid.",
         checked = config.showAllDayEvents,
         onCheckedChange = { enabled -> onUpdateConfig { it.copy(showAllDayEvents = enabled) } },
         rowTestTag = "show_all_day_events_row",
@@ -437,6 +456,7 @@ fun DisplayOptionsCard(
       val pinAllDayEnabled = !config.continuousScroll
       OptionSwitchRow(
         title = "Pin All Day Events to Top",
+        description = "Keep all-day banners fixed while scrolling column mode.",
         checked = if (pinAllDayEnabled) config.pinAllDayEvents else true,
         onCheckedChange = { pinned -> onUpdateConfig { it.copy(pinAllDayEvents = pinned) } },
         rowTestTag = "pin_all_day_events_row",
@@ -446,6 +466,7 @@ fun DisplayOptionsCard(
 
       OptionSwitchRow(
         title = "Continuous Scroll",
+        description = "Stack days vertically instead of side-by-side columns.",
         checked = config.continuousScroll,
         onCheckedChange = { continuous -> onUpdateConfig { it.copy(continuousScroll = continuous) } },
         rowTestTag = "continuous_scroll_row",
@@ -454,6 +475,7 @@ fun DisplayOptionsCard(
 
       OptionSwitchRow(
         title = "Compact Date Header",
+        description = "Show the day badge in the time gutter in continuous scroll.",
         checked = if (config.continuousScroll) config.compactDateHeader else false,
         onCheckedChange = { compact -> onUpdateConfig { it.copy(compactDateHeader = compact) } },
         rowTestTag = "compact_date_header_row",
@@ -464,6 +486,7 @@ fun DisplayOptionsCard(
       val weekNumberEnabled = !(config.continuousScroll && config.compactDateHeader)
       OptionSwitchRow(
         title = "Show Week Number",
+        description = "Display the ISO week label (e.g. W12) in the gutter.",
         checked = if (weekNumberEnabled) config.showWeekNumber else false,
         onCheckedChange = { show -> onUpdateConfig { it.copy(showWeekNumber = show) } },
         rowTestTag = "show_week_number_row",
@@ -473,6 +496,7 @@ fun DisplayOptionsCard(
 
       OptionSwitchRow(
         title = "Hide Month Header",
+        description = "Omit the month title and add-event button at the top.",
         checked = config.hideMonthHeader,
         onCheckedChange = { hide -> onUpdateConfig { it.copy(hideMonthHeader = hide) } },
         rowTestTag = "hide_month_header_row",
@@ -481,6 +505,7 @@ fun DisplayOptionsCard(
 
       OptionSwitchRow(
         title = "Show Full 24 Hours",
+        description = "Show midnight to midnight instead of trimming empty hours.",
         checked = config.showFull24Hours,
         onCheckedChange = { full24 -> onUpdateConfig { it.copy(showFull24Hours = full24) } },
         rowTestTag = "show_full_24_hours_row",
@@ -489,6 +514,7 @@ fun DisplayOptionsCard(
 
       OptionSwitchRow(
         title = "Start at Current Time",
+        description = "Begin today's timeline one hour before now in continuous scroll.",
         checked = if (config.continuousScroll) config.startAtCurrentTime else false,
         onCheckedChange = { startNow -> onUpdateConfig { it.copy(startAtCurrentTime = startNow) } },
         rowTestTag = "start_at_current_time_row",
@@ -498,6 +524,7 @@ fun DisplayOptionsCard(
 
       OptionSliderRow(
         title = "Days Before Today",
+        description = "How many past days to include in the timeline.",
         valueText = sliderDaysBefore.roundToInt().toString(),
         value = sliderDaysBefore,
         onValueChange = { sliderDaysBefore = it },
@@ -509,6 +536,7 @@ fun DisplayOptionsCard(
 
       OptionSliderRow(
         title = "Days After Today",
+        description = "How many upcoming days to include in the timeline.",
         valueText = sliderDaysAfter.roundToInt().toString(),
         value = sliderDaysAfter,
         onValueChange = { sliderDaysAfter = it },
@@ -520,6 +548,7 @@ fun DisplayOptionsCard(
 
       OptionSliderRow(
         title = "Event Size",
+        description = "Scale the vertical height of each hour row (snaps at 100%).",
         valueText = "${sliderEventSizePercent.roundToInt()}%",
         value = sliderEventSizePercent,
         onValueChange = { raw ->
