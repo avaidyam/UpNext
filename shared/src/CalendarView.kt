@@ -21,6 +21,8 @@ import androidx.compose.remote.creation.compose.capture.RemoteCreationDisplayInf
 import androidx.compose.remote.creation.compose.capture.RemoteImageVector
 import androidx.compose.remote.creation.compose.capture.captureSingleRemoteDocument
 import androidx.compose.remote.creation.compose.capture.toRemoteImageVector
+import androidx.compose.remote.creation.compose.capture.toRemoteProfile
+import androidx.compose.remote.creation.profile.RcPlatformProfiles
 import androidx.compose.remote.creation.compose.layout.RemoteAlignment
 import androidx.compose.remote.creation.compose.layout.RemoteArrangement
 import androidx.compose.remote.creation.compose.layout.RemoteBox
@@ -170,7 +172,7 @@ private fun buildWidgetActivityPendingIntent(
     intent,
     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     ActivityOptions.makeBasic()
-      .setPendingIntentCreatorBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+      .setPendingIntentCreatorBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_IF_VISIBLE)
       .toBundle(),
   )
 
@@ -209,6 +211,7 @@ suspend fun captureRemoteDayWidget(
       captureSingleRemoteDocument(
         context = appCtx,
         creationDisplayInfo = RemoteCreationDisplayInfo(widthPx, heightPx, densityDpi),
+        profile = RcPlatformProfiles.WIDGETS_V6.toRemoteProfile(),
       ) {
         DayBlockRemoteWidgetContent(document, selectedCalendarsCount, scheme, safeWidthDp, appWidgetId, emptyPromptIntent)
       }
