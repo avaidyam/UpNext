@@ -13,12 +13,17 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.remote.creation.compose.action.PendingIntentAction
 import androidx.compose.remote.creation.compose.state.rc
@@ -31,11 +36,15 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.glance.wear.AssociateWithGlanceWearWidget
 import androidx.glance.wear.GlanceWearWidget
 import androidx.glance.wear.GlanceWearWidgetService
@@ -90,11 +99,6 @@ fun triggerWearWidgetsUpdate(context: Context, debounceMs: Long = 0L) {
   wearWidgetUpdateRequests.tryEmit((context.applicationContext ?: context) to debounceMs)
 }
 
-private fun opaqueSurfaceContainerHighest(context: Context) =
-  dynamicDarkColorScheme(context).let { scheme ->
-    scheme to Color(scheme.surfaceContainerHighest.toArgb() or -0x1000000)
-  }
-
 private suspend fun loadWearTimeline(context: Context): Pair<RemoteDayViewDocument, Int> =
   withContext(Dispatchers.IO) {
     val availableCalendars = CalendarRepository.queryAvailableSystemCalendars(context)
@@ -116,16 +120,17 @@ private suspend fun loadWearTimeline(context: Context): Pair<RemoteDayViewDocume
 class DayBlockWearWidget : GlanceWearWidget() {
   override suspend fun provideWidgetData(context: Context, params: WearWidgetParams): WearWidgetData {
     val appCtx = context.applicationContext ?: context
-    val (scheme, bgColor) = opaqueSurfaceContainerHighest(appCtx)
+    val scheme = dynamicDarkColorScheme(appCtx)
     val (document, calendarCount) = loadWearTimeline(appCtx)
     val contentWidthDp = (params.widthDp - 2f * params.horizontalPaddingDp).coerceAtLeast(120f)
-    return WearWidgetDocument(background = WearWidgetBrush.color(bgColor.rc)) {
+    return WearWidgetDocument(background = WearWidgetBrush.color(Color.Black.rc)) {
       DayBlockRemoteWidgetContent(
         document = document,
         selectedCalendarsCount = calendarCount,
         scheme = scheme,
         widgetWidthDp = contentWidthDp,
         emptyPromptIntent = ::wearSettingsIntent,
+        widgetBgColor = Color.Black,
       )
     }
   }
@@ -173,7 +178,7 @@ class WearMainActivity : ComponentActivity() {
     setContent {
       val context = LocalContext.current
       val lifecycleOwner = LocalLifecycleOwner.current
-      val (scheme, bgColor) = remember(context) { opaqueSurfaceContainerHighest(context) }
+      val scheme = remember(context) { dynamicDarkColorScheme(context) }
       var refreshTick by remember { mutableIntStateOf(0) }
       var capturedWidget by remember { mutableStateOf<CapturedRemoteDayWidget?>(null) }
 
@@ -197,7 +202,7 @@ class WearMainActivity : ComponentActivity() {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
       }
 
-      Box(modifier = Modifier.fillMaxSize().background(bgColor).testTag("wear_tile_root")) {
+      Box(modifier = Modifier.fillMaxSize().background(Color.Black).testTag("wear_tile_root")) {
         BoxWithConstraints(
           modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
         ) {
@@ -205,17 +210,21 @@ class WearMainActivity : ComponentActivity() {
           val heightDp = maxHeight.value
           LaunchedEffect(widthDp, heightDp, refreshTick) {
             if (widthDp <= 0f || heightDp <= 0f) return@LaunchedEffect
-            val (document, calendarCount) = loadWearTimeline(context.applicationContext ?: context)
+            val appCtx = context.applicationContext ?: context
+            val (document, calendarCount) = loadWearTimeline(appCtx)
             capturedWidget =
-              captureRemoteDayWidget(
-                context = context,
-                document = document,
-                selectedCalendarsCount = calendarCount,
-                scheme = scheme,
-                widgetWidthDp = widthDp,
-                widgetHeightDp = heightDp,
-                emptyPromptIntent = ::wearSettingsIntent,
-              ).getOrNull()
+              withContext(Dispatchers.Default) {
+                captureRemoteDayWidget(
+                  context = appCtx,
+                  document = document,
+                  selectedCalendarsCount = calendarCount,
+                  scheme = scheme,
+                  widgetWidthDp = widthDp,
+                  widgetHeightDp = heightDp,
+                  emptyPromptIntent = ::wearSettingsIntent,
+                  widgetBgColor = Color.Black,
+                ).getOrNull()
+              }
           }
 
           capturedWidget?.let { captured ->
@@ -243,6 +252,38 @@ class WearMainActivity : ComponentActivity() {
               },
             )
           }
+        }
+
+        // Top edge-hugging '+' button to create a new event.
+        Box(
+          modifier =
+            Modifier.align(Alignment.TopCenter)
+              .padding(top = 4.dp)
+              .size(width = 48.dp, height = 26.dp)
+              .clip(RoundedCornerShape(bottomStart = 18.dp, bottomEnd = 18.dp, topStart = 8.dp, topEnd = 8.dp))
+              .background(scheme.primaryContainer)
+              .clickable {
+                val _ = runCatching { context.startActivity(CalendarRepository.buildCreateEventIntent(context)) }
+              },
+          contentAlignment = Alignment.Center,
+        ) {
+          Text("+", color = scheme.onPrimaryContainer, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        }
+
+        // Bottom edge-hugging Options button.
+        Box(
+          modifier =
+            Modifier.align(Alignment.BottomCenter)
+              .padding(bottom = 4.dp)
+              .size(width = 88.dp, height = 28.dp)
+              .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 10.dp, bottomEnd = 10.dp))
+              .background(scheme.surfaceContainerHigh)
+              .clickable {
+                val _ = runCatching { context.startActivity(wearSettingsIntent(context)) }
+              },
+          contentAlignment = Alignment.Center,
+        ) {
+          Text("Options", color = scheme.onSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         }
       }
     }

@@ -118,10 +118,10 @@ private data class WidgetPalette(
   }
 }
 
-private fun resolveWidgetPalette(context: Context, scheme: ColorScheme): WidgetPalette {
+private fun resolveWidgetPalette(context: Context, scheme: ColorScheme, widgetBgColor: Color? = null): WidgetPalette {
   val isLightTheme = scheme.surface.luminance() > 0.5f
   return WidgetPalette(
-    widgetBg = (if (isLightTheme) scheme.surfaceContainerLowest else scheme.surfaceContainerHighest).opaque(),
+    widgetBg = (widgetBgColor ?: if (isLightTheme) scheme.surfaceContainerLowest else scheme.surfaceContainerHighest).opaque(),
     hourBlock = scheme.surfaceContainer.opaque(),
     lightHourBox = dynamicLightColorScheme(context).surfaceContainer.opaque(),
     darkHourBox = dynamicDarkColorScheme(context).surfaceContainer.opaque(),
@@ -214,6 +214,7 @@ suspend fun captureRemoteDayWidget(
   widgetHeightDp: Float = 360f,
   appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID,
   emptyPromptIntent: ((Context) -> Intent)? = null,
+  widgetBgColor: Color? = null,
 ): Result<CapturedRemoteDayWidget> =
   runCatching {
     val appCtx = context.applicationContext ?: context
@@ -232,7 +233,15 @@ suspend fun captureRemoteDayWidget(
         writerEvents = RemoteWriterEvents(),
         savedState = null,
       ) {
-        DayBlockRemoteWidgetContent(document, selectedCalendarsCount, scheme, safeWidthDp, appWidgetId, emptyPromptIntent)
+        DayBlockRemoteWidgetContent(
+          document,
+          selectedCalendarsCount,
+          scheme,
+          safeWidthDp,
+          appWidgetId,
+          emptyPromptIntent,
+          widgetBgColor,
+        )
       }
     check(capturedDoc.bytes.isNotEmpty()) { "captureSingleRemoteDocument produced empty byte buffer" }
     CapturedRemoteDayWidget(capturedDoc, widthPx, heightPx, safeWidthDp, safeHeightDp)
@@ -257,6 +266,7 @@ fun DayBlockRemoteWidgetContent(
   widgetWidthDp: Float = 320f,
   appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID,
   emptyPromptIntent: ((Context) -> Intent)? = null,
+  widgetBgColor: Color? = null,
 ) {
   val containerWidthDp = widgetWidthDp.takeIf { it > 100f } ?: 320f
   val gutterWidthDp = 38f
@@ -265,7 +275,7 @@ fun DayBlockRemoteWidgetContent(
   val hourHeightDp = document.hourHeightDp.coerceIn(MIN_HOUR_HEIGHT_DP, MAX_HOUR_HEIGHT_DP)
   val validWidgetId = CalendarRepository.isValidWidgetId(appWidgetId)
   val widgetRequestOffset = if (validWidgetId) (appWidgetId and 0x3FFF) * 100_000 else 0
-  val palette = resolveWidgetPalette(LocalContext.current, scheme)
+  val palette = resolveWidgetPalette(LocalContext.current, scheme, widgetBgColor)
 
   val visibleDays = document.days
   val showEmptyPrompt =
