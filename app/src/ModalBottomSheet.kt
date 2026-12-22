@@ -1,4 +1,4 @@
-package com.example
+package com.avaidyam.upnext
 
 import android.annotation.SuppressLint
 import androidx.activity.compose.BackHandler

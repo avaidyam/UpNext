@@ -1,4 +1,4 @@
-package com.example
+package com.avaidyam.upnext
 
 import android.app.Activity
 import android.appwidget.AppWidgetManager

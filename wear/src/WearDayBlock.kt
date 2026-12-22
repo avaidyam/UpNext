@@ -1,6 +1,6 @@
 @file:Suppress("RestrictedApi")
 
-package com.example
+package com.avaidyam.upnext
 
 import android.Manifest
 import android.content.BroadcastReceiver

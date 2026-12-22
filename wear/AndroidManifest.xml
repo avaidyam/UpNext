@@ -62,7 +62,7 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
             <intent-filter>
-                <action android:name="com.example.action.CONFIGURE_WEAR_WIDGET" />
+                <action android:name="com.avaidyam.upnext.action.CONFIGURE_WEAR_WIDGET" />
                 <category android:name="com.google.android.clockwork.tiles.category.PROVIDER_CONFIG" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>

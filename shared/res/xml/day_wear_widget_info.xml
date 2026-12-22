@@ -4,7 +4,7 @@
     label="@string/app_name"
     description="@string/wear_widget_description"
     preferredType="LARGE"
-    configIntentAction="com.example.action.CONFIGURE_WEAR_WIDGET">
+    configIntentAction="com.avaidyam.upnext.action.CONFIGURE_WEAR_WIDGET">
     <container
         type="SMALL"
         previewImage="@drawable/wear_widget_preview_small" />

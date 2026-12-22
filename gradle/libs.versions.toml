@@ -1,0 +1,37 @@
+[versions]
+agp = "9.5.0"
+kotlin = "2.2.10"
+compose-bom = "2026.12.00"
+activity-compose = "1.13.1"
+core-ktx = "1.19.1"
+lifecycle = "2.11.1"
+coroutines = "1.11.0"
+wear-compose = "1.7.2"
+remote-foundation = "1.0.0-alpha06"
+remote-compose = "1.0.0-alpha23"
+glance-wear = "1.0.0-alpha22"
+
+[libraries]
+compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "compose-bom" }
+activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activity-compose" }
+compose-material-icons-core = { group = "androidx.compose.material", name = "material-icons-core" }
+compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+compose-ui = { group = "androidx.compose.ui", name = "ui" }
+compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
+compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "core-ktx" }
+lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
+kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
+compose-remote-foundation = { group = "androidx.compose.remote.foundation", name = "foundation", version.ref = "remote-foundation" }
+compose-remote-creation-compose = { group = "androidx.compose.remote", name = "remote-creation-compose", version.ref = "remote-compose" }
+compose-remote-player-compose = { group = "androidx.compose.remote", name = "remote-player-compose", version.ref = "remote-compose" }
+compose-remote-player-core = { group = "androidx.compose.remote", name = "remote-player-core", version.ref = "remote-compose" }
+glance-wear = { group = "androidx.glance.wear", name = "wear", version.ref = "glance-wear" }
+glance-wear-core = { group = "androidx.glance.wear", name = "wear-core", version.ref = "glance-wear" }
+wear-compose-foundation = { group = "androidx.wear.compose", name = "compose-foundation", version.ref = "wear-compose" }
+wear-compose-material3 = { group = "androidx.wear.compose", name = "compose-material3", version.ref = "wear-compose" }
+wear-compose-ui-tooling = { group = "androidx.wear.compose", name = "compose-ui-tooling", version.ref = "wear-compose" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

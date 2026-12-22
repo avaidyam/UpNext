@@ -1,6 +1,6 @@
 @file:Suppress("RestrictedApi")
 
-package com.example
+package com.avaidyam.upnext
 
 import android.app.ActivityOptions
 import android.app.PendingIntent
@@ -257,7 +257,7 @@ fun DayBlockRemoteWidgetContent(
       val openConfigAction =
         pendingActivityAction(widgetRequestOffset + 100) { ctx ->
           emptyPromptIntent?.invoke(ctx)
-            ?: Intent().setClassName(ctx, "com.example.WidgetSettingsActivity").apply {
+            ?: Intent().setClassName(ctx, "com.avaidyam.upnext.WidgetSettingsActivity").apply {
               if (validWidgetId) {
                 putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
                 data = Uri.parse("dayblock://widget/$appWidgetId")
