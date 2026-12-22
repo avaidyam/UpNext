@@ -1025,7 +1025,7 @@ private fun RemoteTimedEventBlock(
 
   RemoteBox(
     modifier =
-      RemoteModifier.offset(geo.xOffsetDp.rdp, geo.yOffsetDp.rdp)
+      RemoteModifier.padding(geo.xOffsetDp.rdp, geo.yOffsetDp.rdp, 0.rdp, 0.rdp)
         .width(geo.widthDp.rdp)
         .height(geo.heightDp.rdp)
         .clip(shape)
