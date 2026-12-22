@@ -65,6 +65,7 @@ data class WidgetConfig(
   val pinAllDayEvents: Boolean = true,
   val hideMonthHeader: Boolean = false,
   val showFull24Hours: Boolean = false,
+  val startAtCurrentTime: Boolean = false,
   val hourHeightDp: Float = DEFAULT_HOUR_HEIGHT_DP,
 ) {
   fun normalized(): WidgetConfig =
@@ -1084,8 +1085,17 @@ object CalendarRepository {
         val timed = dayEvents.filter { !it.isAllDay }
         val (startH, endH) =
           sharedColumnRange
-            ?: if (cfg.showFull24Hours) 0 to 24
-            else hourWindowForEvents(timed, currentTimeHour, includeCurrentTime = (d == 0), defaultRange = if (d == 0) todayDefaultWindow else (8 to 10))
+            ?: run {
+              val (baseStart, baseEnd) =
+                if (cfg.showFull24Hours) 0 to 24
+                else hourWindowForEvents(timed, currentTimeHour, includeCurrentTime = (d == 0), defaultRange = if (d == 0) todayDefaultWindow else (8 to 10))
+              if (d == 0 && cfg.startAtCurrentTime) {
+                val nowStart = (floor(currentTimeHour).toInt() - 1).coerceIn(0, 22)
+                nowStart to baseEnd.coerceAtLeast(nowStart + 2).coerceAtMost(24)
+              } else {
+                baseStart to baseEnd
+              }
+            }
 
         RemoteDayColumnSpec(
           dayIndex = d,

@@ -487,6 +487,15 @@ fun DisplayOptionsCard(
         switchTestTag = "show_full_24_hours_switch",
       )
 
+      OptionSwitchRow(
+        title = "Start at Current Time",
+        checked = if (config.continuousScroll) config.startAtCurrentTime else false,
+        onCheckedChange = { startNow -> onUpdateConfig { it.copy(startAtCurrentTime = startNow) } },
+        rowTestTag = "start_at_current_time_row",
+        switchTestTag = "start_at_current_time_switch",
+        enabled = config.continuousScroll,
+      )
+
       OptionSliderRow(
         title = "Days Before Today",
         valueText = sliderDaysBefore.roundToInt().toString(),

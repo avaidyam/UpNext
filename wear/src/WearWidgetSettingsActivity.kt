@@ -492,6 +492,21 @@ fun WearWidgetSettingsScreen(onDone: () -> Unit) {
           )
         }
 
+        item(key = "opt_start_now", contentType = "switch") {
+          WearConfigSwitch(
+            label = "Start at Current Time",
+            checkedProvider = { if (state.config.continuousScroll) state.config.startAtCurrentTime else false },
+            enabledProvider = { state.config.continuousScroll },
+            onCheckedChange = { startNow -> updateConfig { it.copy(startAtCurrentTime = startNow) } },
+            transformation = rememberSurfaceTransformation(transformationSpec),
+            modifier =
+              Modifier.fillMaxWidth()
+                .transformedHeight(this, transformationSpec)
+                .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
+                .testTag("start_at_current_time_switch"),
+          )
+        }
+
         item(key = "label_days_before", contentType = "subheader") {
           WearValueSubHeader(
             textProvider = { "Days Before Today: ${state.config.daysBeforeToday}" },
