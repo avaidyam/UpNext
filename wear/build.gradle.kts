@@ -23,18 +23,17 @@ android {
     getByName("main") {
       manifest.srcFile("AndroidManifest.xml")
       res.directories.clear()
-      res.directories.add("../shared/res")
+      res.directories.add("res")
       kotlin.directories.clear()
       kotlin.directories.add("src")
-      kotlin.directories.add("../shared/src")
       java.directories.clear()
     }
   }
 
   buildTypes {
     release {
-      isCrunchPngs = false
-      isMinifyEnabled = false
+      isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
     }
   }
@@ -55,16 +54,9 @@ android {
 }
 
 dependencies {
-  implementation(platform(libs.compose.bom))
+  implementation(project(":shared"))
   implementation(libs.activity.compose)
   implementation(libs.compose.material.icons.core)
-  implementation(libs.compose.material3)
-  implementation(libs.compose.ui)
-  implementation(libs.compose.ui.tooling.preview)
-  debugImplementation(libs.compose.ui.tooling)
-  implementation(libs.core.ktx)
-  implementation(libs.compose.remote.foundation)
-  implementation(libs.compose.remote.creation.compose)
   implementation(libs.compose.remote.player.compose)
   implementation(libs.compose.remote.player.core)
   implementation(libs.glance.wear)
@@ -72,6 +64,5 @@ dependencies {
   implementation(libs.lifecycle.runtime.compose)
   implementation(libs.wear.compose.foundation)
   implementation(libs.wear.compose.material3)
-  implementation(libs.wear.compose.ui.tooling)
   implementation(libs.kotlinx.coroutines.android)
 }

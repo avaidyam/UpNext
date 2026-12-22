@@ -24,8 +24,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "Up Next"
 
+include(":shared")
 include(":app")
-project(":app").projectDir = file("app")
-
 include(":wear")
-project(":wear").projectDir = file("wear")
