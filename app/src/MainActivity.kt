@@ -171,6 +171,7 @@ private fun BroadcastReceiver.runAsyncWidgetWork(block: suspend () -> Unit) {
   val pendingResult = goAsync()
   appWidgetScope.launch {
     try {
+      // Stay under Android's 10s BroadcastReceiver ANR limit.
       withTimeoutOrNull(9_000L) { block() }
     } finally {
       pendingResult.finish()

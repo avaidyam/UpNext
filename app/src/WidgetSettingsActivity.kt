@@ -381,6 +381,7 @@ private fun OptionSliderRow(
   sliderTestTag: String,
 ) {
   val scheme = MaterialTheme.colorScheme
+  // Keep SliderState in sync when the caller snaps or resets the value (e.g. Event Size anchors).
   val sliderState = remember(steps, valueRange) { SliderState(value = value, steps = steps, trackRange = valueRange) }
   LaunchedEffect(value) {
     if (sliderState.value != value) sliderState.value = value

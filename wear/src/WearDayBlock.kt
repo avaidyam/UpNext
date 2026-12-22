@@ -70,7 +70,7 @@ private val wearWidgetUpdateRequests =
   MutableSharedFlow<Pair<Context, Long>>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
 @OptIn(FlowPreview::class)
-private val wearWidgetDebounceJob =
+private val wearWidgetDebounceJob by lazy {
   wearWidgetScope.launch {
     wearWidgetUpdateRequests
       .debounce { (_, debounceMs) -> debounceMs }
@@ -78,6 +78,7 @@ private val wearWidgetDebounceJob =
         wearWidgetUpdateMutex.withLock { DayBlockWearWidget().triggerUpdateAll(appCtx) }
       }
   }
+}
 
 fun wearSettingsIntent(context: Context): Intent =
   Intent(context, WearWidgetSettingsActivity::class.java).apply {
@@ -85,7 +86,7 @@ fun wearSettingsIntent(context: Context): Intent =
   }
 
 fun triggerWearWidgetsUpdate(context: Context, debounceMs: Long = 0L) {
-  wearWidgetDebounceJob.let { }
+  wearWidgetDebounceJob.start()
   wearWidgetUpdateRequests.tryEmit((context.applicationContext ?: context) to debounceMs)
 }
 

@@ -190,6 +190,9 @@ data class CapturedRemoteDayWidget(
   val widgetHeightDp: Float,
 )
 
+// Workaround for remote-creation:1.0.0-alpha26, where WIDGETS_V6/WIDGETS_V7 drop writerCallback
+// (RemoteWriterEvents). Passing writerCallback keeps PendingIntent storage working while retaining
+// the widgets operations profile so clicks emit HostIdAction matching setOnClickPendingIntent.
 private val LauncherWidgetProfile: Profile =
   RcPlatformProfiles.WIDGETS_V7.let { base ->
     Profile(
@@ -1023,6 +1026,8 @@ private fun RemoteTimedEventBlock(
       CalendarRepository.buildOpenEventIntent(ev.systemEventId, ev.beginMillis, ev.endMillis, dayStartMillis, it)
     }
 
+  // Keep layout padding on a non-clickable outer box so the hit-test region is limited to the
+  // inner event card rather than expanding from (0, 0) or mismatching RemoteModifier.offset.
   RemoteBox(
     modifier = RemoteModifier.padding(geo.xOffsetDp.rdp, geo.yOffsetDp.rdp, 0.rdp, 0.rdp),
   ) {
