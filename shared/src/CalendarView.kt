@@ -43,12 +43,14 @@ import androidx.compose.remote.creation.compose.modifier.height
 import androidx.compose.remote.creation.compose.modifier.horizontalScroll
 import androidx.compose.remote.creation.compose.modifier.offset
 import androidx.compose.remote.creation.compose.modifier.padding
+import androidx.compose.remote.creation.compose.modifier.RemoteScrollState
 import androidx.compose.remote.creation.compose.modifier.rememberRemoteScrollState
 import androidx.compose.remote.creation.compose.modifier.size
 import androidx.compose.remote.creation.compose.modifier.verticalScroll
 import androidx.compose.remote.creation.compose.modifier.width
 import androidx.compose.remote.creation.compose.shapes.RemoteCircleShape
 import androidx.compose.remote.creation.compose.shapes.RemoteRoundedCornerShape
+import androidx.compose.remote.creation.compose.state.MutableRemoteFloat
 import androidx.compose.remote.creation.compose.state.rc
 import androidx.compose.remote.creation.compose.state.rdp
 import androidx.compose.remote.creation.compose.state.rf
@@ -60,6 +62,7 @@ import androidx.compose.remote.creation.compose.text.RemoteTextAlign
 import androidx.compose.remote.creation.compose.text.RemoteTextOverflow
 import androidx.compose.remote.foundation.icon.RemoteBasicIcon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.luminance
@@ -248,6 +251,36 @@ fun buildDrawInstructionRemoteViews(capturedDoc: RemoteCapturedDocument): Remote
     }
   }
 
+@Composable
+private fun rememberInitialScrollState(initialOffsetDp: Float): RemoteScrollState {
+  val densityScale = LocalContext.current.resources.displayMetrics.densityDpi.coerceAtLeast(160) / 160f
+  val initialPx = (initialOffsetDp * densityScale).coerceAtLeast(0f)
+  return remember(initialPx) { RemoteScrollState(MutableRemoteFloat(initialPx)) }
+}
+
+private fun computeContinuousScrollToNowDp(
+  visibleDays: List<RemoteDayColumnSpec>,
+  document: RemoteDayViewDocument,
+  hourHeightDp: Float,
+): Float {
+  val allDayCardHeightDp = (hourHeightDp * 0.5f - 2f).coerceAtLeast(26f)
+  var offsetDp = 0f
+  for (colSpec in visibleDays) {
+    if (colSpec.monthHeaderLabel != null) offsetDp += 36f
+    if (!document.compactDateHeader) offsetDp += 28f
+    if (colSpec.allDayEvents.isNotEmpty()) {
+      val n = colSpec.allDayEvents.size
+      offsetDp += n * allDayCardHeightDp + (n - 1) * 4f + 2f
+    }
+    if (colSpec.dayIndex == 0) {
+      val clampedNow = document.currentTimeHour.coerceIn(colSpec.windowStartHour.toFloat(), colSpec.windowEndHour.toFloat())
+      return (offsetDp + (clampedNow - colSpec.windowStartHour - 1f) * hourHeightDp).coerceAtLeast(0f)
+    }
+    offsetDp += (colSpec.windowEndHour - colSpec.windowStartHour).coerceAtLeast(2) * hourHeightDp + 18f
+  }
+  return 0f
+}
+
 @RemoteComposable
 @Composable
 fun DayBlockRemoteWidgetContent(
@@ -311,7 +344,8 @@ fun DayBlockRemoteWidgetContent(
     }
 
     if (document.continuousScroll) {
-      val scrollState = rememberRemoteScrollState()
+      val initialScrollDp = computeContinuousScrollToNowDp(visibleDays, document, hourHeightDp)
+      val scrollState = rememberInitialScrollState(initialScrollDp)
       RemoteColumn(
         modifier = RemoteModifier.fillMaxWidth().weight(1f.rf).verticalScroll(scrollState),
         verticalArrangement = RemoteArrangement.Top,
@@ -696,7 +730,13 @@ private fun RemoteMultiDayColumnsContent(
   val hourCount = (sharedEndH - sharedStartH).coerceAtLeast(2)
   val timelineHeightDp = hourCount * hourHeightDp
 
-  val verticalScrollState = rememberRemoteScrollState()
+  val hasToday = visibleDays.any { it.dayIndex == 0 }
+  val nowScrollOffsetDp =
+    if (hasToday && currentTimeHour in sharedStartH.toFloat()..sharedEndH.toFloat()) {
+      val unpinnedAllDayDp = if (!pinAllDayEvents && maxAllDayCount > 0) allDaySectionHeightDp + 2f else 0f
+      (unpinnedAllDayDp + (currentTimeHour - sharedStartH - 1f) * hourHeightDp).coerceAtLeast(0f)
+    } else 0f
+  val verticalScrollState = rememberInitialScrollState(nowScrollOffsetDp)
   val horizontalScrollState = if (needsHorizontalScroll) rememberRemoteScrollState() else null
 
   RemoteColumn(
