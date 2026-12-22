@@ -1,6 +1,0 @@
-{
-  "summary":  "Implementation plan to fix the Jetpack Glance 'Can't show content' widget error by flattening timeline row slices into top-level GlanceLazyColumn items, scoping the home screen widget to a fast 3-day horizon, capping horizontal overlap slots under Glance's 10-child limit, and verifying RemoteViews translation via Robolectric.",
-  "updatedAt":  "2026-11-12T15:52:59.723785098Z",
-  "requestFeedback":  true,
-  "userFacing":  true
-}

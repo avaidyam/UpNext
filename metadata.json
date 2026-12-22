@@ -1,6 +1,0 @@
-{
-  "name": "Up Next",
-  "description": "Material 3 Expressive calendar timeline and Android home screen widget with overlapping event blocks, time grid, and live current-time indicator.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
