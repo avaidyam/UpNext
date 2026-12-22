@@ -1,0 +1,8 @@
+com.avaidyam.upnext.wear-shared-0 /home/antigravity/avaidyam/UpNext/shared/res
+com.avaidyam.upnext.wear-pngs-1 /home/antigravity/avaidyam/UpNext/wear/build/generated/res/pngs/debug
+com.avaidyam.upnext.wear-updated_navigation_xml-2 /home/antigravity/avaidyam/UpNext/wear/build/generated/updated_navigation_xml/debug
+com.avaidyam.upnext.wear-packageDebugResources-3 /home/antigravity/avaidyam/UpNext/wear/build/intermediates/incremental/debug/packageDebugResources/merged.dir
+com.avaidyam.upnext.wear-packageDebugResources-4 /home/antigravity/avaidyam/UpNext/wear/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
+com.avaidyam.upnext.wear-debug-5 /home/antigravity/avaidyam/UpNext/wear/build/intermediates/merged_res/debug/mergeDebugResources
+com.avaidyam.upnext.wear-debug-6 /home/antigravity/avaidyam/UpNext/wear/src/debug/res
+gradleHome-0 /home/antigravity/.gradle

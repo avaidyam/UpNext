@@ -1,0 +1,20 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.avaidyam.upnext.wear-mergeDebugResources-55:/values-v34/values-v34.xml",
+            "map": [
+                {
+                    "source": "/home/antigravity/.gradle/caches/9.6.0/transforms/020f3e5f5441aa98a5b76f3c93483725/transformed/material3/res/values-v34/values-v34.xml",
+                    "from": {
+                        "startLines": "2,47",
+                        "startColumns": "4,4",
+                        "startOffsets": "55,4020",
+                        "endLines": "46,91",
+                        "endColumns": "12,12",
+                        "endOffsets": "4015,8006"
+                    }
+                }
+            ]
+        }
+    ]
+}

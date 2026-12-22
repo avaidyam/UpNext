@@ -1,0 +1,30 @@
+[
+    {
+        "merged": "com.avaidyam.upnext.app-debug-36:/drawable_ic_launcher.xml.flat",
+        "source": "com.avaidyam.upnext.app-shared-38:/drawable/ic_launcher.xml"
+    },
+    {
+        "merged": "com.avaidyam.upnext.app-debug-36:/drawable-nodpi_wear_tile_preview.png.flat",
+        "source": "com.avaidyam.upnext.app-shared-38:/drawable-nodpi/wear_tile_preview.png"
+    },
+    {
+        "merged": "com.avaidyam.upnext.app-debug-36:/drawable-nodpi_wear_widget_preview_small.png.flat",
+        "source": "com.avaidyam.upnext.app-shared-38:/drawable-nodpi/wear_widget_preview_small.png"
+    },
+    {
+        "merged": "com.avaidyam.upnext.app-debug-36:/layout_widget_loading.xml.flat",
+        "source": "com.avaidyam.upnext.app-shared-38:/layout/widget_loading.xml"
+    },
+    {
+        "merged": "com.avaidyam.upnext.app-debug-36:/xml_day_widget_info.xml.flat",
+        "source": "com.avaidyam.upnext.app-shared-38:/xml/day_widget_info.xml"
+    },
+    {
+        "merged": "com.avaidyam.upnext.app-debug-36:/xml_day_wear_widget_info.xml.flat",
+        "source": "com.avaidyam.upnext.app-shared-38:/xml/day_wear_widget_info.xml"
+    },
+    {
+        "merged": "com.avaidyam.upnext.app-debug-36:/drawable-nodpi_wear_widget_preview_large.png.flat",
+        "source": "com.avaidyam.upnext.app-shared-38:/drawable-nodpi/wear_widget_preview_large.png"
+    }
+]

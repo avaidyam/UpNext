@@ -1,0 +1,11 @@
+com.avaidyam.upnext
+drawable ic_launcher
+drawable wear_tile_preview
+drawable wear_widget_preview_large
+drawable wear_widget_preview_small
+layout widget_loading
+string app_name
+string wear_widget_description
+style Theme_DayBlock_BottomSheet
+xml day_wear_widget_info
+xml day_widget_info

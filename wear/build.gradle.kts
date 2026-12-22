@@ -5,12 +5,16 @@ plugins {
 
 android {
   namespace = "com.avaidyam.upnext"
-  compileSdk = 37
+  compileSdk {
+    version = release(37) {
+      minorApiLevel = 2
+    }
+  }
 
   defaultConfig {
     applicationId = "com.avaidyam.upnext"
-    minSdk = 37
-    targetSdk = 37
+    minSdk = 36
+    targetSdk = 36
     versionCode = 1
     versionName = "1.0"
   }
