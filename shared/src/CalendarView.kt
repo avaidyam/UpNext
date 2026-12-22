@@ -1024,17 +1024,20 @@ private fun RemoteTimedEventBlock(
     }
 
   RemoteBox(
-    modifier =
-      RemoteModifier.offset(geo.xOffsetDp.rdp, geo.yOffsetDp.rdp)
-        .width(geo.widthDp.rdp)
-        .height(geo.heightDp.rdp)
-        .clip(shape)
-        .background(colors.bg.rc)
-        .border(EVENT_BORDER_WIDTH_DP.rdp, colors.border.rc, shape)
-        .clickable(openEventAction)
-        .padding(6.rdp, 2.5f.rdp),
-    contentAlignment = RemoteAlignment.TopStart,
+    modifier = RemoteModifier.padding(geo.xOffsetDp.rdp, geo.yOffsetDp.rdp, 0.rdp, 0.rdp),
   ) {
+    RemoteBox(
+      modifier =
+        RemoteModifier
+          .width(geo.widthDp.rdp)
+          .height(geo.heightDp.rdp)
+          .clip(shape)
+          .background(colors.bg.rc)
+          .border(EVENT_BORDER_WIDTH_DP.rdp, colors.border.rc, shape)
+          .clickable(openEventAction)
+          .padding(6.rdp, 2.5f.rdp),
+      contentAlignment = RemoteAlignment.TopStart,
+    ) {
     RemoteRow(
       modifier = RemoteModifier.fillMaxSize(),
       horizontalArrangement = RemoteArrangement.SpaceBetween,
@@ -1067,6 +1070,7 @@ private fun RemoteTimedEventBlock(
       }
 
       RemoteEventRightIconsColumn(ev.isRepeating, ev.isUnacceptedInvite, geo.heightDp, colors.fg)
+    }
     }
   }
 }
