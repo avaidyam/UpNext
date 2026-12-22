@@ -50,9 +50,12 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -63,8 +66,18 @@ val wearWidgetScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 val WEAR_CALENDAR_PERMISSIONS = arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)
 
 private val wearWidgetUpdateMutex = Mutex()
-private val wearWidgetJobLock = Any()
-private var pendingWearWidgetUpdateJob: Job? = null
+private val wearWidgetUpdateRequests =
+  MutableSharedFlow<Pair<Context, Long>>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+@OptIn(FlowPreview::class)
+private val wearWidgetDebounceJob =
+  wearWidgetScope.launch {
+    wearWidgetUpdateRequests
+      .debounce { (_, debounceMs) -> debounceMs }
+      .collectLatest { (appCtx, _) ->
+        wearWidgetUpdateMutex.withLock { DayBlockWearWidget().triggerUpdateAll(appCtx) }
+      }
+  }
 
 fun wearSettingsIntent(context: Context): Intent =
   Intent(context, WearWidgetSettingsActivity::class.java).apply {
@@ -72,17 +85,8 @@ fun wearSettingsIntent(context: Context): Intent =
   }
 
 fun triggerWearWidgetsUpdate(context: Context, debounceMs: Long = 0L) {
-  val appCtx = context.applicationContext ?: context
-  synchronized(wearWidgetJobLock) {
-    pendingWearWidgetUpdateJob?.cancel()
-    pendingWearWidgetUpdateJob =
-      wearWidgetScope.launch {
-        if (debounceMs > 0L) delay(debounceMs)
-        wearWidgetUpdateMutex.withLock {
-          DayBlockWearWidget().triggerUpdateAll(appCtx)
-        }
-      }
-  }
+  wearWidgetDebounceJob.let { }
+  wearWidgetUpdateRequests.tryEmit((context.applicationContext ?: context) to debounceMs)
 }
 
 private fun opaqueSurfaceContainerHighest(context: Context) =

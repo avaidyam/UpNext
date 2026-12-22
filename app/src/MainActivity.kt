@@ -38,7 +38,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Surface
@@ -136,12 +138,13 @@ fun resolveSystemColorScheme(
     (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES,
 ): ColorScheme = if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun DayBlockExpressiveTheme(
   darkTheme: Boolean = isSystemInDarkTheme(),
   content: @Composable () -> Unit,
 ) {
-  MaterialTheme(
+  MaterialExpressiveTheme(
     colorScheme = resolveSystemColorScheme(LocalContext.current, isDark = darkTheme),
     typography = ExpressiveTypography,
     shapes = ExpressiveShapes,

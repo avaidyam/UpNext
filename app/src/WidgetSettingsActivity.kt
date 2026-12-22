@@ -33,9 +33,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -366,6 +368,7 @@ private fun OptionSwitchRow(
   }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun OptionSliderRow(
   title: String,
@@ -378,6 +381,10 @@ private fun OptionSliderRow(
   sliderTestTag: String,
 ) {
   val scheme = MaterialTheme.colorScheme
+  val sliderState = remember(steps, valueRange) { SliderState(value = value, steps = steps, trackRange = valueRange) }
+  LaunchedEffect(value) {
+    if (sliderState.value != value) sliderState.value = value
+  }
   Surface(shape = MaterialTheme.shapes.small, color = scheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)) {
       Row(
@@ -389,10 +396,8 @@ private fun OptionSliderRow(
         Text(valueText, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = scheme.primary)
       }
       Slider(
-        value = value,
+        state = sliderState,
         onValueChange = onValueChange,
-        valueRange = valueRange,
-        steps = steps,
         onValueChangeFinished = onValueChangeFinished,
         modifier = Modifier.fillMaxWidth().testTag(sliderTestTag),
       )
