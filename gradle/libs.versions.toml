@@ -6,13 +6,13 @@ activity-compose = "1.13.1"
 core-ktx = "1.19.1"
 lifecycle = "2.11.1"
 coroutines = "1.11.0"
-wear-compose = "1.7.2"
-remote-foundation = "1.0.0-alpha06"
-remote-compose = "1.0.0-alpha23"
-glance-wear = "1.0.0-alpha22"
+wear-compose = "1.8.0-beta01"
+remote-foundation = "1.0.0-alpha09"
+remote-compose = "1.0.0-alpha26"
+glance-wear = "1.0.0-alpha25"
 
 [libraries]
-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "compose-bom" }
+compose-bom = { group = "androidx.compose", name = "compose-bom-alpha", version.ref = "compose-bom" }
 activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activity-compose" }
 compose-material-icons-core = { group = "androidx.compose.material", name = "material-icons-core" }
 compose-material3 = { group = "androidx.compose.material3", name = "material3" }

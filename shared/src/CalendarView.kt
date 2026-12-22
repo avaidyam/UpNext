@@ -15,8 +15,8 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.remote.creation.compose.action.PendingIntentAction
 import androidx.compose.remote.creation.compose.action.RemoteAction
-import androidx.compose.remote.creation.compose.action.pendingIntentAction
-import androidx.compose.remote.creation.compose.capture.CapturedDocument
+import androidx.compose.remote.creation.compose.action.rememberPendingIntentAction
+import androidx.compose.remote.creation.compose.capture.RemoteCapturedDocument
 import androidx.compose.remote.creation.compose.capture.RemoteCreationDisplayInfo
 import androidx.compose.remote.creation.compose.capture.RemoteImageVector
 import androidx.compose.remote.creation.compose.capture.captureSingleRemoteDocument
@@ -47,9 +47,13 @@ import androidx.compose.remote.creation.compose.shapes.RemoteCircleShape
 import androidx.compose.remote.creation.compose.shapes.RemoteRoundedCornerShape
 import androidx.compose.remote.creation.compose.state.rc
 import androidx.compose.remote.creation.compose.state.rdp
+import androidx.compose.remote.creation.compose.state.rf
 import androidx.compose.remote.creation.compose.state.rs
 import androidx.compose.remote.creation.compose.state.rsp
 import androidx.compose.remote.creation.compose.text.RemoteFontFamily
+import androidx.compose.remote.creation.compose.text.RemoteFontWeight
+import androidx.compose.remote.creation.compose.text.RemoteTextAlign
+import androidx.compose.remote.creation.compose.text.RemoteTextOverflow
 import androidx.compose.remote.foundation.icon.RemoteBasicIcon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -59,9 +63,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
 import kotlin.coroutines.cancellation.CancellationException
@@ -175,10 +176,10 @@ private fun buildWidgetActivityPendingIntent(
 
 @Composable
 private fun pendingActivityAction(requestCode: Int, buildIntent: (Context) -> Intent): RemoteAction =
-  pendingIntentAction { ctx -> buildWidgetActivityPendingIntent(ctx, requestCode, buildIntent(ctx)) }
+  rememberPendingIntentAction { ctx -> buildWidgetActivityPendingIntent(ctx, requestCode, buildIntent(ctx)) }
 
 data class CapturedRemoteDayWidget(
-  val capturedDocument: CapturedDocument,
+  val capturedDocument: RemoteCapturedDocument,
   val widthPx: Int,
   val heightPx: Int,
   val widgetWidthDp: Float,
@@ -218,7 +219,7 @@ suspend fun captureRemoteDayWidget(
     Log.e(TAG_REMOTE_WIDGET, "Failed capturing RemoteCompose document", err)
   }
 
-fun buildDrawInstructionRemoteViews(capturedDoc: CapturedDocument): RemoteViews =
+fun buildDrawInstructionRemoteViews(capturedDoc: RemoteCapturedDocument): RemoteViews =
   RemoteViews(RemoteViews.DrawInstructions.Builder(listOf(capturedDoc.bytes)).build()).apply {
     capturedDoc.pendingIntents.forEach { actionId, pi ->
       setOnClickPendingIntent(PendingIntentAction.FIRST_ACTION_ID + actionId, pi)
@@ -279,10 +280,10 @@ fun DayBlockRemoteWidgetContent(
           text = "Tap to choose which system calendars to display".rs,
           color = palette.onSecondaryContainer.rc,
           fontSize = 16.rsp,
-          fontWeight = FontWeight.Bold,
+          fontWeight = RemoteFontWeight.Bold,
           fontFamily = GoogleSansRemoteFontFamily,
           maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
+          overflow = RemoteTextOverflow.Ellipsis,
         )
       }
     }
@@ -290,7 +291,7 @@ fun DayBlockRemoteWidgetContent(
     if (document.continuousScroll) {
       val scrollState = rememberRemoteScrollState()
       RemoteColumn(
-        modifier = RemoteModifier.fillMaxWidth().weight(1f).verticalScroll(scrollState),
+        modifier = RemoteModifier.fillMaxWidth().weight(1f.rf).verticalScroll(scrollState),
         verticalArrangement = RemoteArrangement.Top,
         horizontalAlignment = RemoteAlignment.Start,
       ) {
@@ -314,7 +315,7 @@ fun DayBlockRemoteWidgetContent(
       }
     } else if (visibleDays.isNotEmpty()) {
       RemoteMultiDayColumnsContent(
-        modifier = RemoteModifier.fillMaxWidth().weight(1f),
+        modifier = RemoteModifier.fillMaxWidth().weight(1f.rf),
         visibleDays = visibleDays,
         currentTimeHour = document.currentTimeHour,
         currentTimeFormatted = document.currentTimeFormatted,
@@ -362,20 +363,20 @@ private fun RemoteMonthHeaderRow(
         text = monthLabel.rs,
         color = palette.onSurface.rc,
         fontSize = 17.rsp,
-        fontWeight = FontWeight.Bold,
+        fontWeight = RemoteFontWeight.Bold,
         fontFamily = GoogleSansRemoteFontFamily,
         maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
+        overflow = RemoteTextOverflow.Ellipsis,
       )
       if (monthYear != null) {
         RemoteText(
           text = monthYear.rs,
           color = palette.onSurfaceVariant.rc,
           fontSize = 17.rsp,
-          fontWeight = FontWeight.Thin,
+          fontWeight = RemoteFontWeight.Thin,
           fontFamily = GoogleSansRemoteFontFamily,
           maxLines = 1,
-          overflow = TextOverflow.Visible,
+          overflow = RemoteTextOverflow.Visible,
         )
       }
     }
@@ -427,20 +428,20 @@ private fun RemoteHourGutterLabel(
         text = hourNumText.rs,
         color = onSurfaceVariantColor.rc,
         fontSize = 12.rsp,
-        fontWeight = FontWeight.Bold,
+        fontWeight = RemoteFontWeight.Bold,
         fontFamily = GoogleSansRemoteFontFamily,
         maxLines = 1,
-        overflow = TextOverflow.Visible,
+        overflow = RemoteTextOverflow.Visible,
       )
       RemoteText(
         text = amPmText.rs,
         modifier = RemoteModifier.padding(1.5f.rdp, 0.rdp, 0.rdp, 1.rdp),
         color = onSurfaceVariantColor.rc,
         fontSize = 9.rsp,
-        fontWeight = FontWeight.Normal,
+        fontWeight = RemoteFontWeight.Normal,
         fontFamily = GoogleSansRemoteFontFamily,
         maxLines = 1,
-        overflow = TextOverflow.Visible,
+        overflow = RemoteTextOverflow.Visible,
       )
     }
   }
@@ -468,11 +469,11 @@ private fun RemoteNowPill(
       text = currentTimeFormatted.rs,
       color = palette.onPrimary.rc,
       fontSize = 11.rsp,
-      fontWeight = FontWeight.Bold,
+      fontWeight = RemoteFontWeight.Bold,
       fontFamily = GoogleSansRemoteFontFamily,
-      textAlign = TextAlign.Center,
+      textAlign = RemoteTextAlign.Center,
       maxLines = 1,
-      overflow = TextOverflow.Visible,
+      overflow = RemoteTextOverflow.Visible,
     )
   }
 }
@@ -695,7 +696,7 @@ private fun RemoteMultiDayColumnsContent(
 
     RemoteColumn(
       modifier =
-        RemoteModifier.fillMaxWidth().weight(1f).let {
+        RemoteModifier.fillMaxWidth().weight(1f.rf).let {
           if (horizontalScrollState != null) it.horizontalScroll(horizontalScrollState) else it
         },
       verticalArrangement = RemoteArrangement.Top,
@@ -747,7 +748,7 @@ private fun RemoteMultiDayColumnsContent(
       }
 
       RemoteColumn(
-        modifier = RemoteModifier.width(totalSheetWidthDp.rdp).weight(1f).verticalScroll(verticalScrollState),
+        modifier = RemoteModifier.width(totalSheetWidthDp.rdp).weight(1f.rf).verticalScroll(verticalScrollState),
         verticalArrangement = RemoteArrangement.Top,
         horizontalAlignment = RemoteAlignment.Start,
       ) {
@@ -846,10 +847,10 @@ private fun RemoteDayHeaderTitleRow(
       text = dateSubtitle.rs,
       color = palette.onSurface.rc,
       fontSize = fontSizeSp.rsp,
-      fontWeight = FontWeight.Bold,
+      fontWeight = RemoteFontWeight.Bold,
       fontFamily = GoogleSansRemoteFontFamily,
       maxLines = 1,
-      overflow = TextOverflow.Ellipsis,
+      overflow = RemoteTextOverflow.Ellipsis,
     )
     if (isToday) {
       RemoteBox(modifier = RemoteModifier.size(6.rdp).clip(RemoteCircleShape).background(palette.primary.rc))
@@ -974,13 +975,13 @@ private fun RemoteAllDayEventCard(
     ) {
       RemoteText(
         text = allDay.title.rs,
-        modifier = RemoteModifier.weight(1f),
+        modifier = RemoteModifier.weight(1f.rf),
         color = colors.fg.rc,
         fontSize = 14.rsp,
-        fontWeight = FontWeight.Bold,
+        fontWeight = RemoteFontWeight.Bold,
         fontFamily = GoogleSansRemoteFontFamily,
         maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
+        overflow = RemoteTextOverflow.Ellipsis,
       )
       RemoteEventRightIconsColumn(allDay.isRepeating, allDay.isUnacceptedInvite, cardHeightDp, colors.fg)
     }
@@ -1021,7 +1022,7 @@ private fun RemoteTimedEventBlock(
       verticalAlignment = RemoteAlignment.Top,
     ) {
       RemoteColumn(
-        modifier = RemoteModifier.weight(1f),
+        modifier = RemoteModifier.weight(1f.rf),
         verticalArrangement = RemoteArrangement.spacedBy(1.rdp),
         horizontalAlignment = RemoteAlignment.Start,
       ) {
@@ -1030,10 +1031,10 @@ private fun RemoteTimedEventBlock(
           modifier = RemoteModifier.fillMaxWidth(),
           color = colors.fg.rc,
           fontSize = 14.rsp,
-          fontWeight = FontWeight.Bold,
+          fontWeight = RemoteFontWeight.Bold,
           fontFamily = GoogleSansRemoteFontFamily,
           maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
+          overflow = RemoteTextOverflow.Ellipsis,
         )
 
         val cleanLocation = ev.location.trim()
@@ -1062,13 +1063,13 @@ private fun RemoteEventSubtitleRow(icon: RemoteImageVector, text: String, tint: 
     RemoteBasicIcon(icon, null, RemoteModifier.size(10.rdp), tint.rc)
     RemoteText(
       text = text.rs,
-      modifier = RemoteModifier.weight(1f),
+      modifier = RemoteModifier.weight(1f.rf),
       color = tint.rc,
       fontSize = 11.5f.rsp,
-      fontWeight = FontWeight.Medium,
+      fontWeight = RemoteFontWeight.Medium,
       fontFamily = GoogleSansRemoteFontFamily,
       maxLines = 1,
-      overflow = TextOverflow.Ellipsis,
+      overflow = RemoteTextOverflow.Ellipsis,
     )
   }
 }
@@ -1080,11 +1081,11 @@ private fun RemoteAllDayGutterLabel(onSurfaceVariantColor: Color) {
     text = "all day".rs,
     color = onSurfaceVariantColor.rc,
     fontSize = 9.5f.rsp,
-    fontWeight = FontWeight.Medium,
+    fontWeight = RemoteFontWeight.Medium,
     fontFamily = GoogleSansRemoteFontFamily,
-    textAlign = TextAlign.End,
+    textAlign = RemoteTextAlign.End,
     maxLines = 1,
-    overflow = TextOverflow.Visible,
+    overflow = RemoteTextOverflow.Visible,
   )
 }
 
@@ -1095,11 +1096,11 @@ private fun RemoteWeekNumberGutterLabel(weekNumberLabel: String, onSurfaceVarian
     text = weekNumberLabel.rs,
     color = onSurfaceVariantColor.rc,
     fontSize = 10.rsp,
-    fontWeight = FontWeight.Medium,
+    fontWeight = RemoteFontWeight.Medium,
     fontFamily = GoogleSansRemoteFontFamily,
-    textAlign = TextAlign.End,
+    textAlign = RemoteTextAlign.End,
     maxLines = 1,
-    overflow = TextOverflow.Visible,
+    overflow = RemoteTextOverflow.Visible,
   )
 }
 
@@ -1116,22 +1117,22 @@ private fun RemoteDayGutterDateBadge(colSpec: RemoteDayColumnSpec, palette: Widg
       modifier = RemoteModifier.fillMaxWidth(),
       color = palette.onSurfaceVariant.rc,
       fontSize = 11.rsp,
-      fontWeight = FontWeight.Bold,
+      fontWeight = RemoteFontWeight.Bold,
       fontFamily = GoogleSansRemoteFontFamily,
-      textAlign = TextAlign.Center,
+      textAlign = RemoteTextAlign.Center,
       maxLines = 1,
-      overflow = TextOverflow.Visible,
+      overflow = RemoteTextOverflow.Visible,
     )
     RemoteText(
       text = colSpec.headerDayNumber.rs,
       modifier = RemoteModifier.fillMaxWidth(),
       color = palette.onSurface.rc,
       fontSize = 16.rsp,
-      fontWeight = FontWeight.Bold,
+      fontWeight = RemoteFontWeight.Bold,
       fontFamily = GoogleSansRemoteFontFamily,
-      textAlign = TextAlign.Center,
+      textAlign = RemoteTextAlign.Center,
       maxLines = 1,
-      overflow = TextOverflow.Visible,
+      overflow = RemoteTextOverflow.Visible,
     )
     if (colSpec.dayIndex == 0) {
       RemoteBox(modifier = RemoteModifier.size(6.rdp).clip(RemoteCircleShape).background(palette.primary.rc))
