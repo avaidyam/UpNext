@@ -188,10 +188,10 @@ data class RemoteDayViewDocument(
 )
 
 /**
- * Side-by-Side Overlap Layout Engine:
- * - Uses the event's effective visual end (accounting for minimum text+padding card height) so
- *   short events at small hour heights still split side-by-side instead of overlapping.
- * - Greedily packs overlapping events in a cluster into equal-width columns (no cascading).
+ * Full-Duration Overlap Layout Engine:
+ * - Events whose titles would overlap (within 20 minutes, or vertically closer than the
+ *   rendered title+padding height at the current hourHeightDp) split into equal columns.
+ * - Subsequent overlapping events cascade slightly to keep earlier headers readable and tappable.
  */
 fun computeOverlapPlacements(
   dayEvents: List<CalendarEvent>,
@@ -204,9 +204,9 @@ fun computeOverlapPlacements(
 
   if (timedEvents.isEmpty()) return emptyList()
 
-  // Matches the 26dp minimum card height plus 2dp vertical padding in computeNativeEventGeometries.
-  val minVisualDurationHours = 28f / hourHeightDp.coerceAtLeast(MIN_HOUR_HEIGHT_DP)
-  fun CalendarEvent.effectiveEndHour(): Float = max(endHour, startHour + minVisualDurationHours)
+  // Split side-by-side whenever the next event would cover the prior event's title + padding.
+  val titleOverlapThresholdHours =
+    max(SIMULTANEOUS_START_THRESHOLD_HOURS, 28f / hourHeightDp.coerceAtLeast(MIN_HOUR_HEIGHT_DP))
 
   val placements = mutableListOf<OverlapPlacement>()
   var cluster = mutableListOf<CalendarEvent>()
@@ -219,45 +219,47 @@ fun computeOverlapPlacements(
       return
     }
 
-    val columnEnds = mutableListOf<Float>()
-    val assignedCols = IntArray(clusterEvents.size)
-    clusterEvents.forEachIndexed { idx, ev ->
-      val colIdx = columnEnds.indexOfFirst { it <= ev.startHour + 0.001f }
-      val effEnd = ev.effectiveEndHour()
-      if (colIdx >= 0) {
-        columnEnds[colIdx] = effEnd
-        assignedCols[idx] = colIdx
+    val simGroups = mutableListOf<MutableList<CalendarEvent>>()
+    for (ev in clusterEvents) {
+      val lastGroup = simGroups.lastOrNull()
+      if (lastGroup != null && abs(ev.startHour - lastGroup.first().startHour) < titleOverlapThresholdHours) {
+        lastGroup.add(ev)
       } else {
-        assignedCols[idx] = columnEnds.size
-        columnEnds.add(effEnd)
+        simGroups.add(mutableListOf(ev))
       }
     }
 
-    val colCount = columnEnds.size
-    val eachWidth = 1f / colCount.toFloat()
-    clusterEvents.forEachIndexed { idx, ev ->
-      val colIdx = assignedCols[idx]
-      placements.add(
-        OverlapPlacement(
-          event = ev,
-          totalColumns = colCount,
-          xFractionStart = colIdx * eachWidth,
-          xFractionWidth = eachWidth,
-          zIndex = (colIdx + 1).toFloat(),
+    val activePriorEndHours = mutableListOf<Float>()
+    simGroups.forEachIndexed { groupIdx, group ->
+      val groupStart = group.first().startHour
+      activePriorEndHours.removeAll { it <= groupStart + 0.02f }
+
+      val leftInset = (activePriorEndHours.size * 0.06f).coerceAtMost(0.15f)
+      val eachWidth = (1f - leftInset).coerceAtLeast(0.85f) / group.size.toFloat()
+
+      group.forEachIndexed { colIdx, ev ->
+        placements.add(
+          OverlapPlacement(
+            event = ev,
+            totalColumns = group.size,
+            xFractionStart = leftInset + colIdx * eachWidth,
+            xFractionWidth = eachWidth,
+            zIndex = (groupIdx + 1) + colIdx * 0.1f,
+          )
         )
-      )
+      }
+      activePriorEndHours.add(group.maxOf { it.endHour })
     }
   }
 
   for (ev in timedEvents) {
-    val effEnd = ev.effectiveEndHour()
-    if (cluster.isEmpty() || ev.startHour < clusterMaxEnd - 0.001f) {
+    if (cluster.isEmpty() || ev.startHour < clusterMaxEnd - 0.01f) {
       cluster.add(ev)
-      clusterMaxEnd = max(clusterMaxEnd, effEnd)
+      clusterMaxEnd = max(clusterMaxEnd, ev.endHour)
     } else {
       layoutCluster(cluster)
       cluster = mutableListOf(ev)
-      clusterMaxEnd = effEnd
+      clusterMaxEnd = ev.endHour
     }
   }
   layoutCluster(cluster)
