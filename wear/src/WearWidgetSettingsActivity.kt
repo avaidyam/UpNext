@@ -749,6 +749,20 @@ private fun WearWidgetSettingsPreview() {
   }
 }
 
+@androidx.compose.ui.tooling.preview.Preview(
+  name = "Wear OS Settings Full",
+  widthDp = 216,
+  heightDp = 960,
+  showBackground = true,
+  backgroundColor = 0xFF000000,
+)
+@Composable
+private fun WearWidgetSettingsFullPreview() {
+  androidx.wear.compose.material3.MaterialTheme {
+    WearWidgetSettingsScreen(onDone = {})
+  }
+}
+
 private fun wearHourHeightDpToPercent(hourHeightDp: Float): Float {
   val h = hourHeightDp.coerceIn(MIN_HOUR_HEIGHT_DP, MAX_HOUR_HEIGHT_DP)
   return if (h <= DEFAULT_HOUR_HEIGHT_DP) 1f + ((h - MIN_HOUR_HEIGHT_DP) / (DEFAULT_HOUR_HEIGHT_DP - MIN_HOUR_HEIGHT_DP)) * 99f
