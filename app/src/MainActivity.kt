@@ -394,3 +394,23 @@ fun AddWidgetLauncherScreen() {
     }
   }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Phone Launcher", widthDp = 360, heightDp = 640, showBackground = true)
+@Composable
+private fun AddWidgetLauncherPreview() {
+  DayBlockExpressiveTheme {
+    Surface(
+      modifier = Modifier.fillMaxSize(),
+      color = MaterialTheme.colorScheme.background,
+      contentColor = MaterialTheme.colorScheme.onBackground,
+    ) {
+      Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+        Button(onClick = {}, contentPadding = PaddingValues(horizontal = 24.dp, vertical = 14.dp), modifier = Modifier.heightIn(min = 52.dp)) {
+          Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(20.dp))
+          Spacer(Modifier.width(8.dp))
+          Text("Add Widget", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        }
+      }
+    }
+  }
+}

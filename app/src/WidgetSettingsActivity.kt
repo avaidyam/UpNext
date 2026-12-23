@@ -604,3 +604,24 @@ fun CalendarPermissionCard(onGrantClick: () -> Unit) {
     }
   }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Phone Permission Card", widthDp = 360, showBackground = true)
+@Composable
+private fun CalendarPermissionCardPreview() {
+  DayBlockExpressiveTheme {
+    Box(modifier = Modifier.padding(16.dp)) { CalendarPermissionCard(onGrantClick = {}) }
+  }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Phone Display Options", widthDp = 360, heightDp = 640, showBackground = true)
+@Composable
+private fun DisplayOptionsCardPreview() {
+  DayBlockExpressiveTheme {
+    Box(modifier = Modifier.padding(16.dp)) {
+      DisplayOptionsCard(
+        config = WidgetConfig(),
+        onUpdateConfig = {},
+      )
+    }
+  }
+}

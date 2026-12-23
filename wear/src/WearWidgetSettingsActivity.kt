@@ -719,6 +719,36 @@ private fun wearPercentToHourHeightDp(percent: Float): Float {
   else DEFAULT_HOUR_HEIGHT_DP + ((p - 100f) / 100f) * (MAX_HOUR_HEIGHT_DP - DEFAULT_HOUR_HEIGHT_DP)
 }
 
+@androidx.compose.ui.tooling.preview.Preview(
+  name = "Wear OS Settings",
+  widthDp = 216,
+  heightDp = 216,
+  showBackground = true,
+  backgroundColor = 0xFF000000,
+)
+@Composable
+private fun WearWidgetSettingsPreview() {
+  androidx.wear.compose.material3.MaterialTheme {
+    androidx.compose.foundation.layout.Column(
+      modifier = Modifier.fillMaxSize().background(Color.Black).padding(horizontal = 12.dp, vertical = 16.dp),
+      verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp),
+    ) {
+      SwitchButton(
+        checked = false,
+        onCheckedChange = {},
+        label = { Text("24-hour view") },
+        secondaryLabel = { Text("Show all 24 hours") },
+      )
+      SwitchButton(
+        checked = true,
+        onCheckedChange = {},
+        label = { Text("Continuous scroll") },
+        secondaryLabel = { Text("Scroll through days") },
+      )
+    }
+  }
+}
+
 private fun wearHourHeightDpToPercent(hourHeightDp: Float): Float {
   val h = hourHeightDp.coerceIn(MIN_HOUR_HEIGHT_DP, MAX_HOUR_HEIGHT_DP)
   return if (h <= DEFAULT_HOUR_HEIGHT_DP) 1f + ((h - MIN_HOUR_HEIGHT_DP) / (DEFAULT_HOUR_HEIGHT_DP - MIN_HOUR_HEIGHT_DP)) * 99f

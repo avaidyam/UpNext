@@ -60,4 +60,6 @@ dependencies {
   implementation(libs.compose.material.icons.core)
   implementation(libs.lifecycle.runtime.compose)
   implementation(libs.kotlinx.coroutines.android)
+  implementation(libs.compose.ui.tooling.preview)
+  debugImplementation(libs.compose.ui.tooling)
 }
