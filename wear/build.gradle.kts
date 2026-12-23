@@ -66,4 +66,6 @@ dependencies {
   implementation(libs.wear.compose.foundation)
   implementation(libs.wear.compose.material3)
   implementation(libs.kotlinx.coroutines.android)
+  debugImplementation(libs.compose.ui.tooling)
+  implementation(libs.compose.ui.tooling.preview)
 }

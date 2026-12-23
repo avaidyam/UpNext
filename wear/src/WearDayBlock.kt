@@ -255,37 +255,67 @@ class WearMainActivity : ComponentActivity() {
         }
 
         // Top edge-hugging '+' button to create a new event.
-        Box(
-          modifier =
-            Modifier.align(Alignment.TopCenter)
-              .padding(top = 4.dp)
-              .size(width = 48.dp, height = 26.dp)
-              .clip(RoundedCornerShape(bottomStart = 18.dp, bottomEnd = 18.dp, topStart = 8.dp, topEnd = 8.dp))
-              .background(scheme.primaryContainer)
-              .clickable {
-                val _ = runCatching { context.startActivity(CalendarRepository.buildCreateEventIntent(context)) }
-              },
-          contentAlignment = Alignment.Center,
-        ) {
-          Text("+", color = scheme.onPrimaryContainer, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        }
-
-        // Bottom edge-hugging Options button.
-        Box(
-          modifier =
-            Modifier.align(Alignment.BottomCenter)
-              .padding(bottom = 4.dp)
-              .size(width = 88.dp, height = 28.dp)
-              .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 10.dp, bottomEnd = 10.dp))
-              .background(scheme.surfaceContainerHigh)
-              .clickable {
-                val _ = runCatching { context.startActivity(wearSettingsIntent(context)) }
-              },
-          contentAlignment = Alignment.Center,
-        ) {
-          Text("Options", color = scheme.onSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-        }
+        WearEdgeButtons(
+          scheme = scheme,
+          onCreateEvent = {
+            val _ = runCatching { context.startActivity(CalendarRepository.buildCreateEventIntent(context)) }
+          },
+          onOpenOptions = {
+            val _ = runCatching { context.startActivity(wearSettingsIntent(context)) }
+          },
+        )
       }
     }
+  }
+}
+
+@androidx.compose.runtime.Composable
+private fun androidx.compose.foundation.layout.BoxScope.WearEdgeButtons(
+  scheme: androidx.compose.material3.ColorScheme,
+  onCreateEvent: () -> Unit,
+  onOpenOptions: () -> Unit,
+) {
+  Box(
+    modifier =
+      Modifier.align(Alignment.TopCenter)
+        .padding(top = 4.dp)
+        .size(width = 48.dp, height = 26.dp)
+        .clip(RoundedCornerShape(bottomStart = 18.dp, bottomEnd = 18.dp, topStart = 8.dp, topEnd = 8.dp))
+        .background(scheme.primaryContainer)
+        .clickable(onClick = onCreateEvent),
+    contentAlignment = Alignment.Center,
+  ) {
+    Text("+", color = scheme.onPrimaryContainer, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+  }
+
+  Box(
+    modifier =
+      Modifier.align(Alignment.BottomCenter)
+        .padding(bottom = 4.dp)
+        .size(width = 88.dp, height = 28.dp)
+        .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 10.dp, bottomEnd = 10.dp))
+        .background(scheme.surfaceContainerHigh)
+        .clickable(onClick = onOpenOptions),
+    contentAlignment = Alignment.Center,
+  ) {
+    Text("Options", color = scheme.onSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+  }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(
+  name = "Wear OS Edge Buttons",
+  widthDp = 216,
+  heightDp = 216,
+  showBackground = true,
+  backgroundColor = 0xFF000000,
+)
+@androidx.compose.runtime.Composable
+private fun WearMainChromePreview() {
+  Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+    WearEdgeButtons(
+      scheme = androidx.compose.material3.darkColorScheme(),
+      onCreateEvent = {},
+      onOpenOptions = {},
+    )
   }
 }
