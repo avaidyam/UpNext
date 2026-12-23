@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -275,28 +276,36 @@ private fun androidx.compose.foundation.layout.BoxScope.WearEdgeButtons(
   onCreateEvent: () -> Unit,
   onOpenOptions: () -> Unit,
 ) {
-  Box(
+  androidx.wear.compose.material3.EdgeButton(
+    onClick = onCreateEvent,
     modifier =
       Modifier.align(Alignment.TopCenter)
-        .padding(top = 4.dp)
-        .size(width = 48.dp, height = 26.dp)
-        .clip(RoundedCornerShape(bottomStart = 18.dp, bottomEnd = 18.dp, topStart = 8.dp, topEnd = 8.dp))
-        .background(scheme.primaryContainer)
-        .clickable(onClick = onCreateEvent),
-    contentAlignment = Alignment.Center,
+        .graphicsLayer { rotationZ = 180f },
+    buttonSize = androidx.wear.compose.material3.EdgeButtonSize.ExtraSmall,
+    colors =
+      androidx.wear.compose.material3.ButtonDefaults.buttonColors(
+        containerColor = scheme.primaryContainer,
+        contentColor = scheme.onPrimaryContainer,
+      ),
   ) {
-    Text("+", color = scheme.onPrimaryContainer, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+    Text(
+      "+",
+      color = scheme.onPrimaryContainer,
+      fontSize = 18.sp,
+      fontWeight = FontWeight.Bold,
+      modifier = Modifier.graphicsLayer { rotationZ = 180f },
+    )
   }
 
-  Box(
-    modifier =
-      Modifier.align(Alignment.BottomCenter)
-        .padding(bottom = 4.dp)
-        .size(width = 88.dp, height = 28.dp)
-        .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 10.dp, bottomEnd = 10.dp))
-        .background(scheme.surfaceContainerHigh)
-        .clickable(onClick = onOpenOptions),
-    contentAlignment = Alignment.Center,
+  androidx.wear.compose.material3.EdgeButton(
+    onClick = onOpenOptions,
+    modifier = Modifier.align(Alignment.BottomCenter),
+    buttonSize = androidx.wear.compose.material3.EdgeButtonSize.ExtraSmall,
+    colors =
+      androidx.wear.compose.material3.ButtonDefaults.buttonColors(
+        containerColor = scheme.surfaceContainerHigh,
+        contentColor = scheme.onSurface,
+      ),
   ) {
     Text("Options", color = scheme.onSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
   }
