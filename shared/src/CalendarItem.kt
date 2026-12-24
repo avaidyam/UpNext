@@ -1134,7 +1134,7 @@ object CalendarRepository {
         )
       }
 
-    val effectiveCompact = cfg.continuousScroll && cfg.compactDateHeader
+    val effectiveCompact = cfg.compactDateHeader
     return RemoteDayViewDocument(
       currentTimeHour = currentTimeHour,
       currentTimeFormatted = currentSystemTimeFormatted(),

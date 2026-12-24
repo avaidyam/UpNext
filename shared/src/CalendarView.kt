@@ -356,6 +356,7 @@ fun DayBlockRemoteWidgetContent(
         visibleDays = visibleDays,
         currentTimeHour = document.currentTimeHour,
         currentTimeFormatted = document.currentTimeFormatted,
+        compactDateHeader = document.compactDateHeader,
         showWeekNumber = document.showWeekNumber,
         pinAllDayEvents = document.pinAllDayEvents,
         widgetRequestOffset = widgetRequestOffset,
@@ -684,6 +685,7 @@ private fun RemoteMultiDayColumnsContent(
   visibleDays: List<RemoteDayColumnSpec>,
   currentTimeHour: Float,
   currentTimeFormatted: String,
+  compactDateHeader: Boolean,
   showWeekNumber: Boolean,
   pinAllDayEvents: Boolean,
   widgetRequestOffset: Int,
@@ -764,15 +766,19 @@ private fun RemoteMultiDayColumnsContent(
                 .clip(RemoteRoundedCornerShape(8.rdp))
                 .clickable(openDayAction)
                 .padding(2.rdp, 4.rdp),
-            contentAlignment = RemoteAlignment.CenterStart,
+            contentAlignment = if (compactDateHeader) RemoteAlignment.Center else RemoteAlignment.CenterStart,
           ) {
-            RemoteDayHeaderTitleRow(
-              dateSubtitle = colSpec.dateSubtitle,
-              fontSizeSp = if (cardWidthDp < 110f) 12.5f else 14f,
-              spacingDp = 5f,
-              isToday = colSpec.dayIndex == 0,
-              palette = palette,
-            )
+            if (compactDateHeader) {
+              RemoteDayGutterDateBadge(colSpec, palette)
+            } else {
+              RemoteDayHeaderTitleRow(
+                dateSubtitle = colSpec.dateSubtitle,
+                fontSizeSp = if (cardWidthDp < 110f) 12.5f else 14f,
+                spacingDp = 5f,
+                isToday = colSpec.dayIndex == 0,
+                palette = palette,
+              )
+            }
           }
         }
       }
