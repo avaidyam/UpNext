@@ -288,9 +288,8 @@ private fun androidx.compose.foundation.layout.BoxScope.WearEdgeButtons(
         contentColor = scheme.onPrimaryContainer,
       ),
   ) {
-    Text(
+    androidx.wear.compose.material3.Text(
       "+",
-      color = scheme.onPrimaryContainer,
       fontSize = 18.sp,
       fontWeight = FontWeight.Bold,
       modifier = Modifier.graphicsLayer { rotationZ = 180f },
@@ -307,7 +306,7 @@ private fun androidx.compose.foundation.layout.BoxScope.WearEdgeButtons(
         contentColor = scheme.onSurface,
       ),
   ) {
-    Text("Options", color = scheme.onSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+    androidx.wear.compose.material3.Text("Options", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
   }
 }
 

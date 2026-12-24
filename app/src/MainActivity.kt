@@ -162,7 +162,13 @@ private val widgetUpdateMutex = Mutex()
 
 fun Context.appContext(): Context = applicationContext ?: this
 
+private val lastPreviewPublishMs = AtomicLong(0L)
+private const val PREVIEW_DEBOUNCE_MS = 30_000L
+
 fun scheduleWidgetPreviewUpdate(context: Context) {
+  val now = System.currentTimeMillis()
+  val prev = lastPreviewPublishMs.get()
+  if (now - prev < PREVIEW_DEBOUNCE_MS || !lastPreviewPublishMs.compareAndSet(prev, now)) return
   val appCtx = context.appContext()
   appWidgetScope.launch { publishDefaultWidgetPreview(appCtx) }
 }

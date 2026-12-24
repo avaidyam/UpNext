@@ -87,6 +87,8 @@ data class SystemCalendarInfo(
   val isWearSynced: Boolean = false,
 )
 
+enum class InviteStatus { ACCEPTED, TENTATIVE, DECLINED }
+
 data class CalendarEvent(
   val systemEventId: Long = 0L,
   val dayIndex: Int,
@@ -99,9 +101,10 @@ data class CalendarEvent(
   val beginMillis: Long = 0L,
   val endMillis: Long = 0L,
   val isRepeating: Boolean = false,
-  val isUnacceptedInvite: Boolean = false,
-  val isDeclinedInvite: Boolean = false,
+  val inviteStatus: InviteStatus = InviteStatus.ACCEPTED,
 ) {
+  val isUnacceptedInvite: Boolean get() = inviteStatus != InviteStatus.ACCEPTED
+  val isDeclinedInvite: Boolean get() = inviteStatus == InviteStatus.DECLINED
   val durationHours: Float
     get() = (endHour - startHour).coerceAtLeast(0.25f)
 
@@ -717,9 +720,13 @@ object CalendarRepository {
 
       val selfStatus =
         cursor.optIntOrNull(selfStatusCol) ?: CalendarContract.Attendees.ATTENDEE_STATUS_NONE
-      val isUnacceptedInvite = selfStatus in UNACCEPTED_ATTENDEE_STATUSES
-      val isDeclinedInvite = selfStatus == CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED
-      if (!isUnacceptedInvite && selfStatus == CalendarContract.Attendees.ATTENDEE_STATUS_NONE && eventId > 0L) {
+      val inviteStatus =
+        when (selfStatus) {
+          CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED -> InviteStatus.DECLINED
+          in UNACCEPTED_ATTENDEE_STATUSES -> InviteStatus.TENTATIVE
+          else -> InviteStatus.ACCEPTED
+        }
+      if (inviteStatus == InviteStatus.ACCEPTED && selfStatus == CalendarContract.Attendees.ATTENDEE_STATUS_NONE && eventId > 0L) {
         val organizer = cursor.optNonEmpty(organizerCol).orEmpty()
         val ownerAccount = cursor.optNonEmpty(ownerAccountCol).orEmpty()
         val accountName =
@@ -753,8 +760,7 @@ object CalendarRepository {
                 beginMillis = beginMs,
                 endMillis = endMs,
                 isRepeating = isRepeating,
-                isUnacceptedInvite = isUnacceptedInvite,
-                isDeclinedInvite = isDeclinedInvite,
+                inviteStatus = inviteStatus,
               )
             )
           }
@@ -789,8 +795,7 @@ object CalendarRepository {
               beginMillis = beginMs,
               endMillis = endMs,
               isRepeating = isRepeating,
-              isUnacceptedInvite = isUnacceptedInvite,
-              isDeclinedInvite = isDeclinedInvite,
+              inviteStatus = inviteStatus,
             )
           )
         }
@@ -1036,7 +1041,7 @@ object CalendarRepository {
       for (i in results.indices) {
         val id = results[i].systemEventId
         if (id in unacceptedIds) {
-          results[i] = results[i].copy(isUnacceptedInvite = true, isDeclinedInvite = id in declinedIds)
+          results[i] = results[i].copy(inviteStatus = if (id in declinedIds) InviteStatus.DECLINED else InviteStatus.TENTATIVE)
         }
       }
     }
