@@ -570,7 +570,7 @@ private fun RemoteSingleDayTimelineSection(
           modifier = RemoteModifier.width(gutterWidthDp.rdp).padding(0.rdp, 0.rdp, 4.rdp, 0.rdp),
           contentAlignment = RemoteAlignment.CenterEnd,
         ) {
-          if (showWeekNumber) RemoteWeekNumberGutterLabel(colSpec.weekNumberLabel, palette.onSurfaceVariant)
+          if (showWeekNumber) RemoteWeekNumberGutterLabel(colSpec.weekNumberLabel, palette)
         }
         RemoteBox(
           modifier =
@@ -752,7 +752,7 @@ private fun RemoteMultiDayColumnsContent(
           modifier = RemoteModifier.width(gutterWidthDp.rdp).padding(0.rdp, 0.rdp, 4.rdp, 0.rdp),
           contentAlignment = RemoteAlignment.CenterEnd,
         ) {
-          if (showWeekNumber) RemoteWeekNumberGutterLabel(firstDay.weekNumberLabel, palette.onSurfaceVariant)
+          if (showWeekNumber) RemoteWeekNumberGutterLabel(firstDay.weekNumberLabel, palette)
         }
 
         for (colSpec in visibleDays) {
@@ -1144,17 +1144,25 @@ private fun RemoteAllDayGutterLabel(onSurfaceVariantColor: Color) {
 
 @RemoteComposable
 @Composable
-private fun RemoteWeekNumberGutterLabel(weekNumberLabel: String, onSurfaceVariantColor: Color) {
-  RemoteText(
-    text = weekNumberLabel.rs,
-    color = onSurfaceVariantColor.rc,
-    fontSize = 10.rsp,
-    fontWeight = RemoteFontWeight.Medium,
-    fontFamily = GoogleSansRemoteFontFamily,
-    textAlign = RemoteTextAlign.End,
-    maxLines = 1,
-    overflow = RemoteTextOverflow.Visible,
-  )
+private fun RemoteWeekNumberGutterLabel(weekNumberLabel: String, palette: WidgetPalette) {
+  RemoteBox(
+    modifier =
+      RemoteModifier.clip(RemoteRoundedCornerShape(4.rdp))
+        .background(palette.secondaryContainer.rc)
+        .padding(4.rdp, 1.5f.rdp),
+    contentAlignment = RemoteAlignment.Center,
+  ) {
+    RemoteText(
+      text = weekNumberLabel.rs,
+      color = palette.onSecondaryContainer.rc,
+      fontSize = 10.rsp,
+      fontWeight = RemoteFontWeight.Medium,
+      fontFamily = GoogleSansRemoteFontFamily,
+      textAlign = RemoteTextAlign.Center,
+      maxLines = 1,
+      overflow = RemoteTextOverflow.Visible,
+    )
+  }
 }
 
 @RemoteComposable
