@@ -1,7 +1,5 @@
 package com.avaidyam.upnext
 
-import com.avaidyam.upnext.shared.R
-
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
@@ -444,11 +442,11 @@ fun DisplayOptionsCard(
     colors = CardDefaults.cardColors(containerColor = scheme.surfaceContainer, contentColor = scheme.onSurface),
   ) {
     Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-      Text(androidx.compose.ui.res.stringResource(R.string.settings_display_options), style = MaterialTheme.typography.titleMedium)
+      Text("Display Options", style = MaterialTheme.typography.titleMedium)
 
       OptionSwitchRow(
-        title = androidx.compose.ui.res.stringResource(R.string.setting_show_all_day_title),
-        description = androidx.compose.ui.res.stringResource(R.string.setting_show_all_day_desc),
+        title = "Show All Day Events",
+        description = "Display all-day banners above the timed grid.",
         checked = config.showAllDayEvents,
         onCheckedChange = { enabled -> onUpdateConfig { it.copy(showAllDayEvents = enabled) } },
         rowTestTag = "show_all_day_events_row",
@@ -457,8 +455,8 @@ fun DisplayOptionsCard(
 
       val pinAllDayEnabled = !config.continuousScroll
       OptionSwitchRow(
-        title = androidx.compose.ui.res.stringResource(R.string.setting_pin_all_day_title),
-        description = androidx.compose.ui.res.stringResource(R.string.setting_pin_all_day_desc),
+        title = "Pin All Day Events to Top",
+        description = "Keep all-day banners fixed while scrolling column mode.",
         checked = if (pinAllDayEnabled) config.pinAllDayEvents else true,
         onCheckedChange = { pinned -> onUpdateConfig { it.copy(pinAllDayEvents = pinned) } },
         rowTestTag = "pin_all_day_events_row",
@@ -467,8 +465,8 @@ fun DisplayOptionsCard(
       )
 
       OptionSwitchRow(
-        title = androidx.compose.ui.res.stringResource(R.string.setting_continuous_scroll_title),
-        description = androidx.compose.ui.res.stringResource(R.string.setting_continuous_scroll_desc),
+        title = "Continuous Scroll",
+        description = "Stack days vertically instead of side-by-side columns.",
         checked = config.continuousScroll,
         onCheckedChange = { continuous -> onUpdateConfig { it.copy(continuousScroll = continuous) } },
         rowTestTag = "continuous_scroll_row",
@@ -476,8 +474,8 @@ fun DisplayOptionsCard(
       )
 
       OptionSwitchRow(
-        title = androidx.compose.ui.res.stringResource(R.string.setting_compact_date_header_title),
-        description = androidx.compose.ui.res.stringResource(R.string.setting_compact_date_header_desc),
+        title = "Compact Date Header",
+        description = "Show a compact stacked date badge in the header or time gutter.",
         checked = config.compactDateHeader,
         onCheckedChange = { compact -> onUpdateConfig { it.copy(compactDateHeader = compact) } },
         rowTestTag = "compact_date_header_row",
@@ -486,8 +484,8 @@ fun DisplayOptionsCard(
 
       val weekNumberEnabled = !(config.continuousScroll && config.compactDateHeader)
       OptionSwitchRow(
-        title = androidx.compose.ui.res.stringResource(R.string.setting_show_week_number_title),
-        description = androidx.compose.ui.res.stringResource(R.string.setting_show_week_number_desc),
+        title = "Show Week Number",
+        description = "Display the ISO week label (e.g. W12) in the gutter.",
         checked = if (weekNumberEnabled) config.showWeekNumber else false,
         onCheckedChange = { show -> onUpdateConfig { it.copy(showWeekNumber = show) } },
         rowTestTag = "show_week_number_row",
@@ -496,8 +494,8 @@ fun DisplayOptionsCard(
       )
 
       OptionSwitchRow(
-        title = androidx.compose.ui.res.stringResource(R.string.setting_hide_month_header_title),
-        description = androidx.compose.ui.res.stringResource(R.string.setting_hide_month_header_desc),
+        title = "Hide Month Header",
+        description = "Omit the month title and add-event button at the top.",
         checked = config.hideMonthHeader,
         onCheckedChange = { hide -> onUpdateConfig { it.copy(hideMonthHeader = hide) } },
         rowTestTag = "hide_month_header_row",
@@ -505,8 +503,8 @@ fun DisplayOptionsCard(
       )
 
       OptionSwitchRow(
-        title = androidx.compose.ui.res.stringResource(R.string.setting_show_full_24h_title),
-        description = androidx.compose.ui.res.stringResource(R.string.setting_show_full_24h_desc),
+        title = "Show Full 24 Hours",
+        description = "Show midnight to midnight instead of trimming empty hours.",
         checked = config.showFull24Hours,
         onCheckedChange = { full24 -> onUpdateConfig { it.copy(showFull24Hours = full24) } },
         rowTestTag = "show_full_24_hours_row",
@@ -514,8 +512,8 @@ fun DisplayOptionsCard(
       )
 
       OptionSwitchRow(
-        title = androidx.compose.ui.res.stringResource(R.string.setting_start_at_current_time_title),
-        description = androidx.compose.ui.res.stringResource(R.string.setting_start_at_current_time_desc),
+        title = "Start at Current Time",
+        description = "Begin today's timeline one hour before now in continuous scroll.",
         checked = if (config.continuousScroll) config.startAtCurrentTime else false,
         onCheckedChange = { startNow -> onUpdateConfig { it.copy(startAtCurrentTime = startNow) } },
         rowTestTag = "start_at_current_time_row",
@@ -524,8 +522,8 @@ fun DisplayOptionsCard(
       )
 
       OptionSliderRow(
-        title = androidx.compose.ui.res.stringResource(R.string.setting_days_before_title),
-        description = androidx.compose.ui.res.stringResource(R.string.setting_days_before_desc),
+        title = "Days Before Today",
+        description = "How many past days to include in the timeline.",
         valueText = sliderDaysBefore.roundToInt().toString(),
         value = sliderDaysBefore,
         onValueChange = { sliderDaysBefore = it },
@@ -536,8 +534,8 @@ fun DisplayOptionsCard(
       )
 
       OptionSliderRow(
-        title = androidx.compose.ui.res.stringResource(R.string.setting_days_after_title),
-        description = androidx.compose.ui.res.stringResource(R.string.setting_days_after_desc),
+        title = "Days After Today",
+        description = "How many upcoming days to include in the timeline.",
         valueText = sliderDaysAfter.roundToInt().toString(),
         value = sliderDaysAfter,
         onValueChange = { sliderDaysAfter = it },
@@ -548,8 +546,8 @@ fun DisplayOptionsCard(
       )
 
       OptionSliderRow(
-        title = androidx.compose.ui.res.stringResource(R.string.setting_event_size_title),
-        description = androidx.compose.ui.res.stringResource(R.string.setting_event_size_desc),
+        title = "Event Size",
+        description = "Scale the vertical height of each hour row (snaps at 100%).",
         valueText = "${sliderEventSizePercent.roundToInt()}%",
         value = sliderEventSizePercent,
         onValueChange = { raw ->

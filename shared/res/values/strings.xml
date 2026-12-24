@@ -2,39 +2,4 @@
 <resources>
     <string name="app_name">Up Next</string>
     <string name="wear_widget_description">Day timeline calendar block view</string>
-
-    <string name="settings_display_options">Display Options</string>
-
-    <string name="setting_show_all_day_title">Show All Day Events</string>
-    <string name="setting_show_all_day_desc">Display all-day banners above the timed grid.</string>
-
-    <string name="setting_pin_all_day_title">Pin All Day Events to Top</string>
-    <string name="setting_pin_all_day_desc">Keep all-day banners fixed while scrolling column mode.</string>
-
-    <string name="setting_continuous_scroll_title">Continuous Scroll</string>
-    <string name="setting_continuous_scroll_desc">Stack days vertically instead of side-by-side columns.</string>
-
-    <string name="setting_compact_date_header_title">Compact Date Header</string>
-    <string name="setting_compact_date_header_desc">Show a compact stacked date badge in the header or time gutter.</string>
-
-    <string name="setting_show_week_number_title">Show Week Number</string>
-    <string name="setting_show_week_number_desc">Display the ISO week label (e.g. W12) in the gutter.</string>
-
-    <string name="setting_hide_month_header_title">Hide Month Header</string>
-    <string name="setting_hide_month_header_desc">Omit the month title and add-event button at the top.</string>
-
-    <string name="setting_show_full_24h_title">Show Full 24 Hours</string>
-    <string name="setting_show_full_24h_desc">Show midnight to midnight instead of trimming empty hours.</string>
-
-    <string name="setting_start_at_current_time_title">Start at Current Time</string>
-    <string name="setting_start_at_current_time_desc">Begin today\'s timeline one hour before now in continuous scroll.</string>
-
-    <string name="setting_days_before_title">Days Before Today</string>
-    <string name="setting_days_before_desc">How many past days to include in the timeline.</string>
-
-    <string name="setting_days_after_title">Days After Today</string>
-    <string name="setting_days_after_desc">How many upcoming days to include in the timeline.</string>
-
-    <string name="setting_event_size_title">Event Size</string>
-    <string name="setting_event_size_desc">Scale the vertical height of each hour row (snaps at 100%).</string>
 </resources>

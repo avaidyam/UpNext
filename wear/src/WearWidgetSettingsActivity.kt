@@ -1,7 +1,5 @@
 package com.avaidyam.upnext
 
-import com.avaidyam.upnext.shared.R
-
 import android.app.Activity
 import android.content.Intent
 import android.database.ContentObserver
@@ -423,8 +421,8 @@ fun WearWidgetSettingsScreen(onDone: () -> Unit) {
 
         item(key = "opt_continuous_scroll", contentType = "switch") {
           WearConfigSwitch(
-            label = androidx.compose.ui.res.stringResource(R.string.setting_continuous_scroll_title),
-            description = androidx.compose.ui.res.stringResource(R.string.setting_continuous_scroll_desc),
+            label = "Continuous Scroll",
+            description = "Stack days vertically",
             checkedProvider = { state.config.continuousScroll },
             onCheckedChange = { continuous -> updateConfig { it.copy(continuousScroll = continuous) } },
             transformation = rememberSurfaceTransformation(transformationSpec),
@@ -438,8 +436,8 @@ fun WearWidgetSettingsScreen(onDone: () -> Unit) {
 
         item(key = "opt_compact_header", contentType = "switch") {
           WearConfigSwitch(
-            label = androidx.compose.ui.res.stringResource(R.string.setting_compact_date_header_title),
-            description = androidx.compose.ui.res.stringResource(R.string.setting_compact_date_header_desc),
+            label = "Compact Date Header",
+            description = "Compact stacked date badge",
             checkedProvider = { state.config.compactDateHeader },
             onCheckedChange = { compact -> updateConfig { it.copy(compactDateHeader = compact) } },
             transformation = rememberSurfaceTransformation(transformationSpec),
@@ -453,8 +451,8 @@ fun WearWidgetSettingsScreen(onDone: () -> Unit) {
 
         item(key = "opt_week_number", contentType = "switch") {
           WearConfigSwitch(
-            label = androidx.compose.ui.res.stringResource(R.string.setting_show_week_number_title),
-            description = androidx.compose.ui.res.stringResource(R.string.setting_show_week_number_desc),
+            label = "Show Week Number",
+            description = "ISO week label in gutter",
             checkedProvider = {
               val enabled = !(state.config.continuousScroll && state.config.compactDateHeader)
               if (enabled) state.config.showWeekNumber else false
@@ -472,8 +470,8 @@ fun WearWidgetSettingsScreen(onDone: () -> Unit) {
 
         item(key = "opt_hide_month", contentType = "switch") {
           WearConfigSwitch(
-            label = androidx.compose.ui.res.stringResource(R.string.setting_hide_month_header_title),
-            description = androidx.compose.ui.res.stringResource(R.string.setting_hide_month_header_desc),
+            label = "Hide Month Header",
+            description = "Omit top month title",
             checkedProvider = { state.config.hideMonthHeader },
             onCheckedChange = { hide -> updateConfig { it.copy(hideMonthHeader = hide) } },
             transformation = rememberSurfaceTransformation(transformationSpec),
@@ -487,8 +485,8 @@ fun WearWidgetSettingsScreen(onDone: () -> Unit) {
 
         item(key = "opt_full_24h", contentType = "switch") {
           WearConfigSwitch(
-            label = androidx.compose.ui.res.stringResource(R.string.setting_show_full_24h_title),
-            description = androidx.compose.ui.res.stringResource(R.string.setting_show_full_24h_desc),
+            label = "Show Full 24 Hours",
+            description = "Midnight to midnight",
             checkedProvider = { state.config.showFull24Hours },
             onCheckedChange = { full24 -> updateConfig { it.copy(showFull24Hours = full24) } },
             transformation = rememberSurfaceTransformation(transformationSpec),
@@ -502,8 +500,8 @@ fun WearWidgetSettingsScreen(onDone: () -> Unit) {
 
         item(key = "opt_start_now", contentType = "switch") {
           WearConfigSwitch(
-            label = androidx.compose.ui.res.stringResource(R.string.setting_start_at_current_time_title),
-            description = androidx.compose.ui.res.stringResource(R.string.setting_start_at_current_time_desc),
+            label = "Start at Current Time",
+            description = "Today starts 1h before now",
             checkedProvider = { if (state.config.continuousScroll) state.config.startAtCurrentTime else false },
             enabledProvider = { state.config.continuousScroll },
             onCheckedChange = { startNow -> updateConfig { it.copy(startAtCurrentTime = startNow) } },
