@@ -1123,7 +1123,7 @@ object CalendarRepository {
           headerDayNumber = dayDate.dayOfMonth.toString(),
           dateSubtitle = dayDate.format(fullDateFmt),
           weekNumberLabel =
-            if (d == 0 || dayDate.dayOfWeek == weekFields.firstDayOfWeek) {
+            if (d == -cfg.daysBeforeToday || dayDate.dayOfWeek == weekFields.firstDayOfWeek) {
               "W${dayDate.get(weekFields.weekOfWeekBasedYear())}"
             } else {
               ""

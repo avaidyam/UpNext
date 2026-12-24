@@ -1196,9 +1196,9 @@ private fun RemoteDayGutterDateBadge(colSpec: RemoteDayColumnSpec, palette: Widg
     if (isToday) {
       RemoteBox(
         modifier =
-          RemoteModifier.clip(RemoteRoundedCornerShape(4.rdp))
+          RemoteModifier.clip(RemoteCircleShape)
             .background(palette.primary.rc)
-            .padding(4.rdp, 1.5f.rdp),
+            .padding(4.rdp, 0.rdp),
         contentAlignment = RemoteAlignment.Center,
       ) {
         RemoteText(
