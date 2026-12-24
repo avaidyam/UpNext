@@ -437,9 +437,8 @@ fun WearWidgetSettingsScreen(onDone: () -> Unit) {
         item(key = "opt_compact_header", contentType = "switch") {
           WearConfigSwitch(
             label = "Compact Date Header",
-            description = "Day badge in gutter",
-            checkedProvider = { if (state.config.continuousScroll) state.config.compactDateHeader else false },
-            enabledProvider = { state.config.continuousScroll },
+            description = "Compact stacked date badge",
+            checkedProvider = { state.config.compactDateHeader },
             onCheckedChange = { compact -> updateConfig { it.copy(compactDateHeader = compact) } },
             transformation = rememberSurfaceTransformation(transformationSpec),
             modifier =

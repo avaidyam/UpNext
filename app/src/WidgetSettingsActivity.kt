@@ -475,12 +475,11 @@ fun DisplayOptionsCard(
 
       OptionSwitchRow(
         title = "Compact Date Header",
-        description = "Show the day badge in the time gutter in continuous scroll.",
-        checked = if (config.continuousScroll) config.compactDateHeader else false,
+        description = "Show a compact stacked date badge in the header or time gutter.",
+        checked = config.compactDateHeader,
         onCheckedChange = { compact -> onUpdateConfig { it.copy(compactDateHeader = compact) } },
         rowTestTag = "compact_date_header_row",
         switchTestTag = "compact_date_header_switch",
-        enabled = config.continuousScroll,
       )
 
       val weekNumberEnabled = !(config.continuousScroll && config.compactDateHeader)
