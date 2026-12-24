@@ -100,6 +100,7 @@ data class CalendarEvent(
   val endMillis: Long = 0L,
   val isRepeating: Boolean = false,
   val isUnacceptedInvite: Boolean = false,
+  val isDeclinedInvite: Boolean = false,
 ) {
   val durationHours: Float
     get() = (endHour - startHour).coerceAtLeast(0.25f)
@@ -717,6 +718,7 @@ object CalendarRepository {
       val selfStatus =
         cursor.optIntOrNull(selfStatusCol) ?: CalendarContract.Attendees.ATTENDEE_STATUS_NONE
       val isUnacceptedInvite = selfStatus in UNACCEPTED_ATTENDEE_STATUSES
+      val isDeclinedInvite = selfStatus == CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED
       if (!isUnacceptedInvite && selfStatus == CalendarContract.Attendees.ATTENDEE_STATUS_NONE && eventId > 0L) {
         val organizer = cursor.optNonEmpty(organizerCol).orEmpty()
         val ownerAccount = cursor.optNonEmpty(ownerAccountCol).orEmpty()
@@ -752,6 +754,7 @@ object CalendarRepository {
                 endMillis = endMs,
                 isRepeating = isRepeating,
                 isUnacceptedInvite = isUnacceptedInvite,
+                isDeclinedInvite = isDeclinedInvite,
               )
             )
           }
@@ -787,6 +790,7 @@ object CalendarRepository {
               endMillis = endMs,
               isRepeating = isRepeating,
               isUnacceptedInvite = isUnacceptedInvite,
+              isDeclinedInvite = isDeclinedInvite,
             )
           )
         }
@@ -958,6 +962,7 @@ object CalendarRepository {
     val unacceptedIds = mutableSetOf<Long>()
     val resolvedIds = mutableSetOf<Long>()
 
+    val declinedIds = mutableSetOf<Long>()
     val _ = runCatching {
       context.contentResolver
         .query(
@@ -972,9 +977,11 @@ object CalendarRepository {
           val statusCol = cursor.getColumnIndex(CalendarContract.Events.SELF_ATTENDEE_STATUS)
           while (cursor.moveToNext()) {
             val evId = if (idCol >= 0) cursor.getLong(idCol) else continue
-            when (cursor.optIntOrNull(statusCol)) {
+            val status = cursor.optIntOrNull(statusCol)
+            when (status) {
               in UNACCEPTED_ATTENDEE_STATUSES -> {
                 unacceptedIds.add(evId)
+                if (status == CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED) declinedIds.add(evId)
                 resolvedIds.add(evId)
               }
               CalendarContract.Attendees.ATTENDEE_STATUS_ACCEPTED -> resolvedIds.add(evId)
@@ -1007,8 +1014,10 @@ object CalendarRepository {
               val meta = pendingInviteChecks[evId] ?: continue
               val email = cursor.optNonEmpty(emailCol)?.lowercase(Locale.ROOT).orEmpty()
               if (email.isEmpty() || email !in meta.selfEmailsLower) continue
-              if (cursor.optIntOrNull(statusCol) in UNACCEPTED_ATTENDEE_STATUSES) {
+              val status = cursor.optIntOrNull(statusCol)
+              if (status in UNACCEPTED_ATTENDEE_STATUSES) {
                 unacceptedIds.add(evId)
+                if (status == CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED) declinedIds.add(evId)
               }
               resolvedIds.add(evId)
             }
@@ -1025,8 +1034,9 @@ object CalendarRepository {
 
     if (unacceptedIds.isNotEmpty()) {
       for (i in results.indices) {
-        if (results[i].systemEventId in unacceptedIds) {
-          results[i] = results[i].copy(isUnacceptedInvite = true)
+        val id = results[i].systemEventId
+        if (id in unacceptedIds) {
+          results[i] = results[i].copy(isUnacceptedInvite = true, isDeclinedInvite = id in declinedIds)
         }
       }
     }

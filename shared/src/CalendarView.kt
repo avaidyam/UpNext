@@ -976,6 +976,59 @@ private fun RemoteEventRightIconsColumn(
 
 @RemoteComposable
 @Composable
+private fun RemoteDashedBorderOverlay(
+  widthDp: Float,
+  heightDp: Float,
+  color: Color,
+) {
+  val strokeDp = 1.5f
+  val dashDp = 5f
+  val gapDp = 3f
+  val hCount = ((widthDp - 8f) / (dashDp + gapDp)).toInt().coerceAtLeast(2)
+  val vCount = ((heightDp - 8f) / (dashDp + gapDp)).toInt().coerceAtLeast(1)
+
+  RemoteBox(modifier = RemoteModifier.width(widthDp.rdp).height(heightDp.rdp)) {
+    RemoteRow(
+      modifier = RemoteModifier.fillMaxWidth().padding(4.rdp, 0.rdp),
+      horizontalArrangement = RemoteArrangement.SpaceBetween,
+    ) {
+      repeat(hCount) {
+        RemoteBox(modifier = RemoteModifier.width(dashDp.rdp).height(strokeDp.rdp).background(color.rc))
+      }
+    }
+    RemoteBox(modifier = RemoteModifier.fillMaxWidth().padding(0.rdp, (heightDp - strokeDp).coerceAtLeast(0f).rdp, 0.rdp, 0.rdp)) {
+      RemoteRow(
+        modifier = RemoteModifier.fillMaxWidth().padding(4.rdp, 0.rdp),
+        horizontalArrangement = RemoteArrangement.SpaceBetween,
+      ) {
+        repeat(hCount) {
+          RemoteBox(modifier = RemoteModifier.width(dashDp.rdp).height(strokeDp.rdp).background(color.rc))
+        }
+      }
+    }
+    RemoteColumn(
+      modifier = RemoteModifier.height(heightDp.rdp).padding(0.rdp, 4.rdp),
+      verticalArrangement = RemoteArrangement.SpaceBetween,
+    ) {
+      repeat(vCount) {
+        RemoteBox(modifier = RemoteModifier.width(strokeDp.rdp).height(dashDp.rdp).background(color.rc))
+      }
+    }
+    RemoteBox(modifier = RemoteModifier.padding((widthDp - strokeDp).coerceAtLeast(0f).rdp, 0.rdp, 0.rdp, 0.rdp)) {
+      RemoteColumn(
+        modifier = RemoteModifier.height(heightDp.rdp).padding(0.rdp, 4.rdp),
+        verticalArrangement = RemoteArrangement.SpaceBetween,
+      ) {
+        repeat(vCount) {
+          RemoteBox(modifier = RemoteModifier.width(strokeDp.rdp).height(dashDp.rdp).background(color.rc))
+        }
+      }
+    }
+  }
+}
+
+@RemoteComposable
+@Composable
 private fun RemoteAllDayEventCard(
   allDay: CalendarEvent,
   dayStartMillis: Long,
@@ -985,37 +1038,45 @@ private fun RemoteAllDayEventCard(
   palette: WidgetPalette,
 ) {
   val colors = palette.cardColors(allDay.rawCalendarColor, allDay.isUnacceptedInvite)
+  val shape = RemoteRoundedCornerShape(8.rdp)
   val openAllDayAction =
     pendingActivityAction(requestCode) {
       CalendarRepository.buildOpenEventIntent(allDay.systemEventId, allDay.beginMillis, allDay.endMillis, dayStartMillis, it)
     }
 
   RemoteBox(
-    modifier =
-      RemoteModifier.width(cardWidthDp.rdp)
-        .height(cardHeightDp.rdp)
-        .clip(RemoteRoundedCornerShape(8.rdp))
-        .background(colors.bg.rc)
-        .clickable(openAllDayAction)
-        .padding(6.rdp, 2.5f.rdp),
-    contentAlignment = RemoteAlignment.TopStart,
+    modifier = RemoteModifier.width(cardWidthDp.rdp).height(cardHeightDp.rdp),
   ) {
-    RemoteRow(
-      modifier = RemoteModifier.fillMaxSize(),
-      horizontalArrangement = RemoteArrangement.SpaceBetween,
-      verticalAlignment = RemoteAlignment.Top,
+    RemoteBox(
+      modifier =
+        RemoteModifier.fillMaxSize()
+          .clip(shape)
+          .background(colors.bg.rc)
+          .let { if (allDay.isUnacceptedInvite && !allDay.isDeclinedInvite) it.border(EVENT_BORDER_WIDTH_DP.rdp, colors.border.rc, shape) else it }
+          .clickable(openAllDayAction)
+          .padding(6.rdp, 2.5f.rdp),
+      contentAlignment = RemoteAlignment.TopStart,
     ) {
-      RemoteText(
-        text = allDay.title.rs,
-        modifier = RemoteModifier.weight(1f.rf),
-        color = colors.fg.rc,
-        fontSize = 14.rsp,
-        fontWeight = RemoteFontWeight.Bold,
-        fontFamily = GoogleSansRemoteFontFamily,
-        maxLines = 1,
-        overflow = RemoteTextOverflow.Ellipsis,
-      )
-      RemoteEventRightIconsColumn(allDay.isRepeating, allDay.isUnacceptedInvite, cardHeightDp, colors.fg)
+      RemoteRow(
+        modifier = RemoteModifier.fillMaxSize(),
+        horizontalArrangement = RemoteArrangement.SpaceBetween,
+        verticalAlignment = RemoteAlignment.Top,
+      ) {
+        RemoteText(
+          text = allDay.title.rs,
+          modifier = RemoteModifier.weight(1f.rf),
+          color = colors.fg.rc,
+          fontSize = 14.rsp,
+          fontWeight = RemoteFontWeight.Bold,
+          fontFamily = GoogleSansRemoteFontFamily,
+          maxLines = 1,
+          overflow = RemoteTextOverflow.Ellipsis,
+        )
+        RemoteEventRightIconsColumn(allDay.isRepeating, allDay.isUnacceptedInvite, cardHeightDp, colors.fg)
+      }
+    }
+    if (allDay.isDeclinedInvite) {
+      RemoteDashedBorderOverlay(cardWidthDp, cardHeightDp, colors.border)
     }
   }
 }
@@ -1048,7 +1109,7 @@ private fun RemoteTimedEventBlock(
           .height(geo.heightDp.rdp)
           .clip(shape)
           .background(colors.bg.rc)
-          .border(EVENT_BORDER_WIDTH_DP.rdp, colors.border.rc, shape)
+          .let { if (!ev.isDeclinedInvite) it.border(EVENT_BORDER_WIDTH_DP.rdp, colors.border.rc, shape) else it }
           .clickable(openEventAction)
           .padding(6.rdp, 2.5f.rdp),
       contentAlignment = RemoteAlignment.TopStart,
@@ -1086,6 +1147,9 @@ private fun RemoteTimedEventBlock(
 
       RemoteEventRightIconsColumn(ev.isRepeating, ev.isUnacceptedInvite, geo.heightDp, colors.fg)
     }
+    }
+    if (ev.isDeclinedInvite) {
+      RemoteDashedBorderOverlay(geo.widthDp, geo.heightDp, colors.border)
     }
   }
 }
