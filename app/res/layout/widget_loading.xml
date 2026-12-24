@@ -2,7 +2,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground"
+    android:background="@color/widget_loading_bg"
     android:padding="16dp">
 
     <ProgressBar
@@ -11,5 +11,5 @@
         android:layout_height="36dp"
         android:layout_gravity="center"
         android:indeterminate="true"
-        android:indeterminateTint="?android:attr/colorAccent" />
+        android:indeterminateTint="@android:color/system_accent1_500" />
 </FrameLayout>
