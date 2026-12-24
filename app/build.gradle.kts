@@ -39,8 +39,8 @@ android {
     }
   }
   compileOptions {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
   }
   buildFeatures { compose = true }
   packaging {
@@ -50,16 +50,10 @@ android {
   }
   dependenciesInfo {
     includeInApk = false
-    includeInBundle = true
   }
 }
 
 dependencies {
   implementation(project(":shared"))
-  implementation(libs.activity.compose)
-  implementation(libs.compose.material.icons.core)
-  implementation(libs.lifecycle.runtime.compose)
-  implementation(libs.kotlinx.coroutines.android)
-  implementation(libs.compose.ui.tooling.preview)
   debugImplementation(libs.compose.ui.tooling)
 }

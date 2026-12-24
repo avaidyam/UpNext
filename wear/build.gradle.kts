@@ -39,8 +39,8 @@ android {
     }
   }
   compileOptions {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
   }
   buildFeatures { compose = true }
   packaging {
@@ -50,22 +50,16 @@ android {
   }
   dependenciesInfo {
     includeInApk = false
-    includeInBundle = true
   }
 }
 
 dependencies {
   implementation(project(":shared"))
-  implementation(libs.activity.compose)
-  implementation(libs.compose.material.icons.core)
   implementation(libs.compose.remote.player.compose)
   implementation(libs.compose.remote.player.core)
   implementation(libs.glance.wear)
   implementation(libs.glance.wear.core)
-  implementation(libs.lifecycle.runtime.compose)
   implementation(libs.wear.compose.foundation)
   implementation(libs.wear.compose.material3)
-  implementation(libs.kotlinx.coroutines.android)
   debugImplementation(libs.compose.ui.tooling)
-  implementation(libs.compose.ui.tooling.preview)
 }
