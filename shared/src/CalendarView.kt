@@ -1156,13 +1156,13 @@ private fun RemoteWeekNumberGutterLabel(weekNumberLabel: String, palette: Widget
   RemoteBox(
     modifier =
       RemoteModifier.clip(RemoteRoundedCornerShape(4.rdp))
-        .background(palette.secondaryContainer.rc)
+        .background(palette.hourBlock.rc)
         .padding(4.rdp, 1.5f.rdp),
     contentAlignment = RemoteAlignment.Center,
   ) {
     RemoteText(
       text = weekNumberLabel.rs,
-      color = palette.onSecondaryContainer.rc,
+      color = palette.onSurfaceVariant.rc,
       fontSize = 10.rsp,
       fontWeight = RemoteFontWeight.Medium,
       fontFamily = GoogleSansRemoteFontFamily,
@@ -1193,16 +1193,37 @@ private fun RemoteDayGutterDateBadge(colSpec: RemoteDayColumnSpec, palette: Widg
       maxLines = 1,
       overflow = RemoteTextOverflow.Visible,
     )
-    RemoteText(
-      text = colSpec.headerDayNumber.rs,
-      modifier = RemoteModifier.fillMaxWidth(),
-      color = (if (isToday) palette.primary else palette.onSurface).rc,
-      fontSize = 16.rsp,
-      fontWeight = RemoteFontWeight.Bold,
-      fontFamily = GoogleSansRemoteFontFamily,
-      textAlign = RemoteTextAlign.Center,
-      maxLines = 1,
-      overflow = RemoteTextOverflow.Visible,
-    )
+    if (isToday) {
+      RemoteBox(
+        modifier =
+          RemoteModifier.clip(RemoteRoundedCornerShape(4.rdp))
+            .background(palette.primary.rc)
+            .padding(4.rdp, 1.5f.rdp),
+        contentAlignment = RemoteAlignment.Center,
+      ) {
+        RemoteText(
+          text = colSpec.headerDayNumber.rs,
+          color = palette.widgetBg.rc,
+          fontSize = 16.rsp,
+          fontWeight = RemoteFontWeight.Bold,
+          fontFamily = GoogleSansRemoteFontFamily,
+          textAlign = RemoteTextAlign.Center,
+          maxLines = 1,
+          overflow = RemoteTextOverflow.Visible,
+        )
+      }
+    } else {
+      RemoteText(
+        text = colSpec.headerDayNumber.rs,
+        modifier = RemoteModifier.fillMaxWidth(),
+        color = palette.onSurface.rc,
+        fontSize = 16.rsp,
+        fontWeight = RemoteFontWeight.Bold,
+        fontFamily = GoogleSansRemoteFontFamily,
+        textAlign = RemoteTextAlign.Center,
+        maxLines = 1,
+        overflow = RemoteTextOverflow.Visible,
+      )
+    }
   }
 }
