@@ -276,7 +276,7 @@ private suspend fun captureDefaultPreviewRemoteViews(context: Context): RemoteVi
     widgetWidthDp = 310f,
     widgetHeightDp = 320f,
     appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID,
-  ).getOrNull()?.let { buildDrawInstructionRemoteViews(it.capturedDocument) }
+  ).getOrNull()?.let { RemoteViews(RemoteViews.DrawInstructions.Builder(listOf(it.capturedDocument.bytes)).build()) }
 }
 
 suspend fun publishDefaultWidgetPreview(context: Context): Boolean {
@@ -294,7 +294,10 @@ class DayBlockWidgetReceiver : AppWidgetProvider() {
   }
 
   override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
-    runAsyncWidgetWork { updateDayBlockAppWidgets(context, appWidgetManager, appWidgetIds) }
+    runAsyncWidgetWork {
+      updateDayBlockAppWidgets(context, appWidgetManager, appWidgetIds)
+      publishDefaultWidgetPreview(context)
+    }
   }
 
   override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {
@@ -310,7 +313,7 @@ class WidgetUpdateReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
     runAsyncWidgetWork {
       updateDayBlockAppWidgets(context)
-      if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) publishDefaultWidgetPreview(context)
+      publishDefaultWidgetPreview(context)
     }
   }
 }
