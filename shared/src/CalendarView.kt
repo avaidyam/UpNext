@@ -586,6 +586,10 @@ private fun RemoteSingleDayTimelineSection(
     }
 
     if (hasAllDayEvents) {
+      val allDayCount = colSpec.allDayEvents.size
+      val allDaySectionHeightDp =
+        (allDayCount * allDayCardHeightDp + (allDayCount - 1).coerceAtLeast(0) * 4f)
+          .coerceAtLeast(if (compactDateHeader) 40f else 0f)
       RemoteRow(
         modifier = RemoteModifier.width(timelineWidthDp.rdp).padding(0.rdp, 1.rdp, 0.rdp, 1.rdp),
         horizontalArrangement = RemoteArrangement.Start,
@@ -608,7 +612,7 @@ private fun RemoteSingleDayTimelineSection(
         }
 
         RemoteColumn(
-          modifier = RemoteModifier.width(gridWidthDp.rdp),
+          modifier = RemoteModifier.width(gridWidthDp.rdp).height(allDaySectionHeightDp.rdp),
           verticalArrangement = RemoteArrangement.spacedBy(4.rdp),
           horizontalAlignment = RemoteAlignment.Start,
         ) {
