@@ -1122,7 +1122,12 @@ object CalendarRepository {
           headerDayOfWeek = dayDate.format(dayOfWeekShortFmt),
           headerDayNumber = dayDate.dayOfMonth.toString(),
           dateSubtitle = dayDate.format(fullDateFmt),
-          weekNumberLabel = "W${dayDate.get(weekFields.weekOfWeekBasedYear())}",
+          weekNumberLabel =
+            if (d == 0 || dayDate.dayOfWeek == weekFields.firstDayOfWeek) {
+              "W${dayDate.get(weekFields.weekOfWeekBasedYear())}"
+            } else {
+              ""
+            },
           dayStartMillis = if (d == 0) System.currentTimeMillis() else dayDate.atTime(8, 0).atZone(zone).toInstant().toEpochMilli(),
           monthHeaderLabel = if (showMonthHeader) dayDate.format(monthOnlyFmt) else null,
           monthHeaderYear = if (showMonthHeader) dayDate.format(yearOnlyFmt) else null,
