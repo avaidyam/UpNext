@@ -1075,9 +1075,7 @@ private fun RemoteAllDayEventCard(
         RemoteEventRightIconsColumn(allDay.isRepeating, allDay.isUnacceptedInvite, cardHeightDp, colors.fg)
       }
     }
-    if (allDay.isDeclinedInvite) {
-      RemoteDashedBorderOverlay(cardWidthDp, cardHeightDp, colors.border)
-    }
+    RemoteDashedBorderOverlay(cardWidthDp, cardHeightDp, colors.border)
   }
 }
 
@@ -1148,9 +1146,7 @@ private fun RemoteTimedEventBlock(
       RemoteEventRightIconsColumn(ev.isRepeating, ev.isUnacceptedInvite, geo.heightDp, colors.fg)
     }
     }
-    if (ev.isDeclinedInvite) {
-      RemoteDashedBorderOverlay(geo.widthDp, geo.heightDp, colors.border)
-    }
+    RemoteDashedBorderOverlay(geo.widthDp, geo.heightDp, colors.border)
   }
 }
 
