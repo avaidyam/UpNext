@@ -561,26 +561,27 @@ private fun RemoteSingleDayTimelineSection(
     }
 
     if (!compactDateHeader) {
-      val hasWeekBadge = showWeekNumber && colSpec.weekNumberLabel.isNotEmpty()
       RemoteRow(
         modifier = RemoteModifier.width(timelineWidthDp.rdp).padding(0.rdp, 2.rdp, 0.rdp, 4.rdp),
         horizontalArrangement = RemoteArrangement.Start,
         verticalAlignment = RemoteAlignment.CenterVertically,
       ) {
-        if (hasWeekBadge) {
+        if (showWeekNumber) {
           RemoteBox(
             modifier = RemoteModifier.width(gutterWidthDp.rdp).padding(0.rdp, 0.rdp, 4.rdp, 0.rdp),
             contentAlignment = RemoteAlignment.CenterEnd,
           ) {
-            RemoteWeekNumberGutterLabel(colSpec.weekNumberLabel, palette)
+            if (colSpec.weekNumberLabel.isNotEmpty()) {
+              RemoteWeekNumberGutterLabel(colSpec.weekNumberLabel, palette)
+            }
           }
         }
         RemoteBox(
           modifier =
-            RemoteModifier.width((if (hasWeekBadge) gridWidthDp else timelineWidthDp).rdp)
+            RemoteModifier.width((if (showWeekNumber) gridWidthDp else timelineWidthDp).rdp)
               .clip(RemoteRoundedCornerShape(8.rdp))
               .clickable(openCalendarDayAction)
-              .padding(if (hasWeekBadge) 2.rdp else 8.rdp, 4.rdp),
+              .padding(if (showWeekNumber) 2.rdp else 8.rdp, 4.rdp),
           contentAlignment = RemoteAlignment.CenterStart,
         ) {
           RemoteDayHeaderTitleRow(colSpec.dateSubtitle, 14f, 6f, colSpec.dayIndex == 0, palette)
