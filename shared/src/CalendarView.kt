@@ -281,85 +281,163 @@ fun DayBlockRemoteWidgetContent(
   val showEmptyPrompt =
     selectedCalendarsCount == 0 && visibleDays.all { it.placements.isEmpty() && it.allDayEvents.isEmpty() }
 
-  RemoteColumn(
+  val nowMs = System.currentTimeMillis()
+  val nextUpcoming =
+    visibleDays
+      .flatMap { day -> day.placements.map { it.event to day.dayStartMillis } }
+      .filter { (ev, _) -> !ev.isDeclinedInvite && ev.endMillis > nowMs }
+      .minByOrNull { (ev, _) -> ev.beginMillis }
+
+  RemoteBox(
     modifier = RemoteModifier.fillMaxSize().background(palette.widgetBg.rc),
-    verticalArrangement = RemoteArrangement.Top,
-    horizontalAlignment = RemoteAlignment.Start,
+    contentAlignment = RemoteAlignment.BottomCenter,
   ) {
-    if (showEmptyPrompt) {
-      val openConfigAction =
-        pendingActivityAction(widgetRequestOffset + 100) { ctx ->
-          emptyPromptIntent?.invoke(ctx)
-            ?: Intent().setClassName(ctx, "com.avaidyam.upnext.WidgetSettingsActivity").apply {
-              if (validWidgetId) {
-                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-                data = Uri.parse("dayblock://widget/$appWidgetId")
+    RemoteColumn(
+      modifier = RemoteModifier.fillMaxSize(),
+      verticalArrangement = RemoteArrangement.Top,
+      horizontalAlignment = RemoteAlignment.Start,
+    ) {
+      if (showEmptyPrompt) {
+        val openConfigAction =
+          pendingActivityAction(widgetRequestOffset + 100) { ctx ->
+            emptyPromptIntent?.invoke(ctx)
+              ?: Intent().setClassName(ctx, "com.avaidyam.upnext.WidgetSettingsActivity").apply {
+                if (validWidgetId) {
+                  putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                  data = Uri.parse("dayblock://widget/$appWidgetId")
+                }
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
               }
-              flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            }
+          }
+        RemoteBox(
+          modifier =
+            RemoteModifier.fillMaxWidth()
+              .padding(12.rdp, 6.rdp)
+              .clip(RemoteRoundedCornerShape(12.rdp))
+              .background(palette.secondaryContainer.rc)
+              .clickable(openConfigAction)
+              .padding(12.rdp, 10.rdp),
+          contentAlignment = RemoteAlignment.Center,
+        ) {
+          RemoteText(
+            text = "Tap to choose which system calendars to display".rs,
+            color = palette.onSecondaryContainer.rc,
+            fontSize = 16.rsp,
+            fontWeight = RemoteFontWeight.Bold,
+            fontFamily = GoogleSansRemoteFontFamily,
+            maxLines = 1,
+            overflow = RemoteTextOverflow.Ellipsis,
+          )
         }
-      RemoteBox(
-        modifier =
-          RemoteModifier.fillMaxWidth()
-            .padding(12.rdp, 6.rdp)
-            .clip(RemoteRoundedCornerShape(12.rdp))
-            .background(palette.secondaryContainer.rc)
-            .clickable(openConfigAction)
-            .padding(12.rdp, 10.rdp),
-        contentAlignment = RemoteAlignment.Center,
-      ) {
-        RemoteText(
-          text = "Tap to choose which system calendars to display".rs,
-          color = palette.onSecondaryContainer.rc,
-          fontSize = 16.rsp,
-          fontWeight = RemoteFontWeight.Bold,
-          fontFamily = GoogleSansRemoteFontFamily,
-          maxLines = 1,
-          overflow = RemoteTextOverflow.Ellipsis,
+      }
+
+      if (document.continuousScroll) {
+        val scrollState = rememberRemoteScrollState()
+        RemoteColumn(
+          modifier = RemoteModifier.fillMaxWidth().weight(1f.rf).verticalScroll(scrollState),
+          verticalArrangement = RemoteArrangement.Top,
+          horizontalAlignment = RemoteAlignment.Start,
+        ) {
+          for ((idx, colSpec) in visibleDays.withIndex()) {
+            RemoteSingleDayTimelineSection(
+              colSpec = colSpec,
+              currentTimeHour = document.currentTimeHour,
+              currentTimeFormatted = document.currentTimeFormatted,
+              compactDateHeader = document.compactDateHeader,
+              showWeekNumber = document.showWeekNumber,
+              showDayDivider = idx < visibleDays.lastIndex,
+              widgetRequestOffset = widgetRequestOffset,
+              palette = palette,
+              gutterWidthDp = gutterWidthDp,
+              timelineWidthDp = timelineWidthDp,
+              gridWidthDp = gridWidthDp,
+              hourHeightDp = hourHeightDp,
+            )
+          }
+          RemoteBox(modifier = RemoteModifier.fillMaxWidth().height(if (nextUpcoming != null) 56.rdp else 12.rdp))
+        }
+      } else if (visibleDays.isNotEmpty()) {
+        RemoteMultiDayColumnsContent(
+          modifier = RemoteModifier.fillMaxWidth().weight(1f.rf),
+          visibleDays = visibleDays,
+          currentTimeHour = document.currentTimeHour,
+          currentTimeFormatted = document.currentTimeFormatted,
+          showWeekNumber = document.showWeekNumber,
+          pinAllDayEvents = document.pinAllDayEvents,
+          widgetRequestOffset = widgetRequestOffset,
+          palette = palette,
+          gutterWidthDp = gutterWidthDp,
+          gridWidthDp = gridWidthDp,
+          hourHeightDp = hourHeightDp,
         )
       }
     }
 
-    if (document.continuousScroll) {
-      val scrollState = rememberRemoteScrollState()
-      RemoteColumn(
-        modifier = RemoteModifier.fillMaxWidth().weight(1f.rf).verticalScroll(scrollState),
-        verticalArrangement = RemoteArrangement.Top,
-        horizontalAlignment = RemoteAlignment.Start,
+    if (nextUpcoming != null) {
+      val (ev, dayStartMs) = nextUpcoming
+      val countdown = formatRelativeCountdown(ev.beginMillis, nowMs)
+      val dotColor = ev.rawCalendarColor?.takeIf { it != 0 }?.let { Color(it).opaque() } ?: palette.primary
+      val openNextAction =
+        pendingActivityAction(widgetRequestOffset + 101) {
+          CalendarRepository.buildOpenEventIntent(ev.systemEventId, ev.beginMillis, ev.endMillis, dayStartMs, it)
+        }
+      RemoteBox(
+        modifier = RemoteModifier.fillMaxWidth().padding(10.rdp, 0.rdp, 10.rdp, 10.rdp),
       ) {
-        for ((idx, colSpec) in visibleDays.withIndex()) {
-          RemoteSingleDayTimelineSection(
-            colSpec = colSpec,
-            currentTimeHour = document.currentTimeHour,
-            currentTimeFormatted = document.currentTimeFormatted,
-            compactDateHeader = document.compactDateHeader,
-            showWeekNumber = document.showWeekNumber,
-            showDayDivider = idx < visibleDays.lastIndex,
-            widgetRequestOffset = widgetRequestOffset,
-            palette = palette,
-            gutterWidthDp = gutterWidthDp,
-            timelineWidthDp = timelineWidthDp,
-            gridWidthDp = gridWidthDp,
-            hourHeightDp = hourHeightDp,
+        RemoteRow(
+          modifier =
+            RemoteModifier.fillMaxWidth()
+              .clip(RemoteRoundedCornerShape(14.rdp))
+              .background(palette.secondaryContainer.rc)
+              .border(1.rdp, palette.divider.rc, RemoteRoundedCornerShape(14.rdp))
+              .clickable(openNextAction)
+              .padding(12.rdp, 8.rdp),
+          horizontalArrangement = RemoteArrangement.SpaceBetween,
+          verticalAlignment = RemoteAlignment.CenterVertically,
+        ) {
+          RemoteRow(
+            modifier = RemoteModifier.weight(1f.rf),
+            horizontalArrangement = RemoteArrangement.spacedBy(8.rdp),
+            verticalAlignment = RemoteAlignment.CenterVertically,
+          ) {
+            RemoteBox(modifier = RemoteModifier.size(8.rdp).clip(RemoteCircleShape).background(dotColor.rc))
+            RemoteText(
+              text = ev.title.rs,
+              modifier = RemoteModifier.weight(1f.rf),
+              color = palette.onSecondaryContainer.rc,
+              fontSize = 13.rsp,
+              fontWeight = RemoteFontWeight.Bold,
+              fontFamily = GoogleSansRemoteFontFamily,
+              maxLines = 1,
+              overflow = RemoteTextOverflow.Ellipsis,
+            )
+          }
+          RemoteText(
+            text = countdown.rs,
+            modifier = RemoteModifier.padding(8.rdp, 0.rdp, 0.rdp, 0.rdp),
+            color = palette.onSecondaryContainer.rc,
+            fontSize = 12.rsp,
+            fontWeight = RemoteFontWeight.Medium,
+            fontFamily = GoogleSansRemoteFontFamily,
+            maxLines = 1,
           )
         }
-        RemoteBox(modifier = RemoteModifier.fillMaxWidth().height(12.rdp))
       }
-    } else if (visibleDays.isNotEmpty()) {
-      RemoteMultiDayColumnsContent(
-        modifier = RemoteModifier.fillMaxWidth().weight(1f.rf),
-        visibleDays = visibleDays,
-        currentTimeHour = document.currentTimeHour,
-        currentTimeFormatted = document.currentTimeFormatted,
-        showWeekNumber = document.showWeekNumber,
-        pinAllDayEvents = document.pinAllDayEvents,
-        widgetRequestOffset = widgetRequestOffset,
-        palette = palette,
-        gutterWidthDp = gutterWidthDp,
-        gridWidthDp = gridWidthDp,
-        hourHeightDp = hourHeightDp,
-      )
     }
+  }
+}
+
+private fun formatRelativeCountdown(beginMillis: Long, nowMillis: Long): String {
+  if (beginMillis <= nowMillis) return "Now"
+  val mins = ((beginMillis - nowMillis) / 60_000L).coerceAtLeast(1L)
+  return when {
+    mins < 60L -> "In ${mins}m"
+    mins < 24L * 60L -> {
+      val h = mins / 60L
+      val m = mins % 60L
+      if (m == 0L) "In ${h}h" else "In ${h}h ${m}m"
+    }
+    else -> "In ${mins / (24L * 60L)}d"
   }
 }
 
