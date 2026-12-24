@@ -626,9 +626,9 @@ private fun RemoteSingleDayTimelineSection(
         val lineY = i * hourHeightDp
         RemoteBox(
           modifier =
-            RemoteModifier.offset(gutterWidthDp.rdp, (lineY + 1f).rdp)
+            RemoteModifier.offset(gutterWidthDp.rdp, (lineY + 1.5f).rdp)
               .width(gridWidthDp.rdp)
-              .height((hourHeightDp - 2f).rdp)
+              .height((hourHeightDp - 3f).rdp)
               .clip(RemoteRoundedCornerShape(6.rdp))
               .background(palette.hourBlock.rc)
         )
@@ -697,7 +697,7 @@ private fun RemoteMultiDayColumnsContent(
   val rawColWidthDp = gridWidthDp / dayCount.toFloat()
   val needsHorizontalScroll = rawColWidthDp < 92f
   val colWidthDp = if (needsHorizontalScroll) 96f else rawColWidthDp
-  val colGapDp = if (dayCount > 1) 4f else 0f
+  val colGapDp = if (dayCount > 1) 3f else 0f
   val cardWidthDp = (colWidthDp - colGapDp).coerceAtLeast(56f)
   val totalSheetWidthDp = gutterWidthDp + dayCount * colWidthDp
 
@@ -833,9 +833,9 @@ private fun RemoteMultiDayColumnsContent(
               for (i in 0 until hourCount) {
                 RemoteBox(
                   modifier =
-                    RemoteModifier.offset(0.rdp, (i * hourHeightDp + 1f).rdp)
+                    RemoteModifier.offset(0.rdp, (i * hourHeightDp + 1.5f).rdp)
                       .width(cardWidthDp.rdp)
-                      .height((hourHeightDp - 2f).rdp)
+                      .height((hourHeightDp - 3f).rdp)
                       .clip(RemoteRoundedCornerShape(6.rdp))
                       .background(palette.hourBlock.rc)
                 )
