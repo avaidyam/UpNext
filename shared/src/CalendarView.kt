@@ -1168,6 +1168,7 @@ private fun RemoteWeekNumberGutterLabel(weekNumberLabel: String, palette: Widget
 @RemoteComposable
 @Composable
 private fun RemoteDayGutterDateBadge(colSpec: RemoteDayColumnSpec, palette: WidgetPalette) {
+  val isToday = colSpec.dayIndex == 0
   RemoteColumn(
     modifier = RemoteModifier.fillMaxWidth(),
     verticalArrangement = RemoteArrangement.spacedBy(1.rdp),
@@ -1176,7 +1177,7 @@ private fun RemoteDayGutterDateBadge(colSpec: RemoteDayColumnSpec, palette: Widg
     RemoteText(
       text = colSpec.headerDayOfWeek.rs,
       modifier = RemoteModifier.fillMaxWidth(),
-      color = palette.onSurfaceVariant.rc,
+      color = (if (isToday) palette.primary else palette.onSurfaceVariant).rc,
       fontSize = 11.rsp,
       fontWeight = RemoteFontWeight.Bold,
       fontFamily = GoogleSansRemoteFontFamily,
@@ -1187,7 +1188,7 @@ private fun RemoteDayGutterDateBadge(colSpec: RemoteDayColumnSpec, palette: Widg
     RemoteText(
       text = colSpec.headerDayNumber.rs,
       modifier = RemoteModifier.fillMaxWidth(),
-      color = palette.onSurface.rc,
+      color = (if (isToday) palette.primary else palette.onSurface).rc,
       fontSize = 16.rsp,
       fontWeight = RemoteFontWeight.Bold,
       fontFamily = GoogleSansRemoteFontFamily,
@@ -1195,8 +1196,5 @@ private fun RemoteDayGutterDateBadge(colSpec: RemoteDayColumnSpec, palette: Widg
       maxLines = 1,
       overflow = RemoteTextOverflow.Visible,
     )
-    if (colSpec.dayIndex == 0) {
-      RemoteBox(modifier = RemoteModifier.size(6.rdp).clip(RemoteCircleShape).background(palette.primary.rc))
-    }
   }
 }
