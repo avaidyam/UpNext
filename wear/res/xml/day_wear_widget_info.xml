@@ -5,10 +5,6 @@
     description="@string/wear_widget_description"
     preferredType="LARGE"
     configIntentAction="com.avaidyam.upnext.action.CONFIGURE_WEAR_WIDGET">
-    <container
-        type="SMALL"
-        previewImage="@drawable/wear_widget_preview_small" />
-    <container
-        type="LARGE"
-        previewImage="@drawable/wear_widget_preview_large" />
+    <container type="SMALL" />
+    <container type="LARGE" />
 </wearwidget-provider>

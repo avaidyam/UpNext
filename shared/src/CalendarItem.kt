@@ -102,8 +102,6 @@ data class CalendarEvent(
   val isRepeating: Boolean = false,
   val inviteStatus: InviteStatus = InviteStatus.ACCEPTED,
 ) {
-  val isUnacceptedInvite: Boolean get() = inviteStatus != InviteStatus.ACCEPTED
-  val isDeclinedInvite: Boolean get() = inviteStatus == InviteStatus.DECLINED
   val durationHours: Float
     get() = (endHour - startHour).coerceAtLeast(0.25f)
 

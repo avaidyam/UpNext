@@ -23,8 +23,11 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.EdgeButton
+import androidx.wear.compose.material3.EdgeButtonSize
+import androidx.wear.compose.material3.Text as WearText
 import androidx.compose.remote.creation.compose.action.PendingIntentAction
 import androidx.compose.remote.creation.compose.state.rc
 import androidx.compose.remote.player.compose.RemoteDocumentPlayer
@@ -276,37 +279,22 @@ private fun androidx.compose.foundation.layout.BoxScope.WearEdgeButtons(
   onCreateEvent: () -> Unit,
   onOpenOptions: () -> Unit,
 ) {
-  androidx.wear.compose.material3.EdgeButton(
+  EdgeButton(
     onClick = onCreateEvent,
-    modifier =
-      Modifier.align(Alignment.TopCenter)
-        .graphicsLayer { rotationZ = 180f },
-    buttonSize = androidx.wear.compose.material3.EdgeButtonSize.ExtraSmall,
-    colors =
-      androidx.wear.compose.material3.ButtonDefaults.buttonColors(
-        containerColor = scheme.primaryContainer,
-        contentColor = scheme.onPrimaryContainer,
-      ),
+    modifier = Modifier.align(Alignment.TopCenter).graphicsLayer { rotationZ = 180f },
+    buttonSize = EdgeButtonSize.ExtraSmall,
+    colors = ButtonDefaults.buttonColors(containerColor = scheme.primaryContainer, contentColor = scheme.onPrimaryContainer),
   ) {
-    androidx.wear.compose.material3.Text(
-      "+",
-      fontSize = 18.sp,
-      fontWeight = FontWeight.Bold,
-      modifier = Modifier.graphicsLayer { rotationZ = 180f },
-    )
+    WearText("+", fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.graphicsLayer { rotationZ = 180f })
   }
 
-  androidx.wear.compose.material3.EdgeButton(
+  EdgeButton(
     onClick = onOpenOptions,
     modifier = Modifier.align(Alignment.BottomCenter),
-    buttonSize = androidx.wear.compose.material3.EdgeButtonSize.ExtraSmall,
-    colors =
-      androidx.wear.compose.material3.ButtonDefaults.buttonColors(
-        containerColor = scheme.surfaceContainerHigh,
-        contentColor = scheme.onSurface,
-      ),
+    buttonSize = EdgeButtonSize.ExtraSmall,
+    colors = ButtonDefaults.buttonColors(containerColor = scheme.surfaceContainerHigh, contentColor = scheme.onSurface),
   ) {
-    androidx.wear.compose.material3.Text("Options", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+    WearText("Options", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
   }
 }
 

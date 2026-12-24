@@ -82,9 +82,6 @@
             <meta-data
                 android:name="androidx.glance.wear.widget.provider"
                 android:resource="@xml/day_wear_widget_info" />
-            <meta-data
-                android:name="androidx.wear.tiles.PREVIEW"
-                android:resource="@drawable/wear_tile_preview" />
         </service>
 
         <receiver

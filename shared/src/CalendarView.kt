@@ -79,6 +79,11 @@ import kotlin.math.roundToInt
 private const val TAG_REMOTE_WIDGET = "DayBlockRemote"
 private const val EVENT_BORDER_WIDTH_DP = 1.0f
 private val GoogleSansRemoteFontFamily: RemoteFontFamily = RemoteFontFamily.Named("google-sans")
+private val NormalTitleStyle = androidx.compose.remote.creation.compose.text.RemoteTextStyle()
+private val DeclinedTitleStyle =
+  androidx.compose.remote.creation.compose.text.RemoteTextStyle(
+    textDecoration = androidx.compose.remote.creation.compose.text.RemoteTextDecoration.LineThrough,
+  )
 
 private fun Color.opaque(): Color = Color(toArgb() or -0x1000000)
 
@@ -984,7 +989,9 @@ private fun RemoteAllDayEventCard(
   cardHeightDp: Float,
   palette: WidgetPalette,
 ) {
-  val colors = palette.cardColors(allDay.rawCalendarColor, allDay.isUnacceptedInvite)
+  val isOutlined = allDay.inviteStatus != InviteStatus.ACCEPTED
+  val isDeclined = allDay.inviteStatus == InviteStatus.DECLINED
+  val colors = palette.cardColors(allDay.rawCalendarColor, isOutlined)
   val shape = RemoteRoundedCornerShape(8.rdp)
   val openAllDayAction =
     pendingActivityAction(requestCode) {
@@ -997,7 +1004,7 @@ private fun RemoteAllDayEventCard(
         .height(cardHeightDp.rdp)
         .clip(shape)
         .background(colors.bg.rc)
-        .let { if (allDay.isUnacceptedInvite) it.border(EVENT_BORDER_WIDTH_DP.rdp, colors.border.rc, shape) else it }
+        .let { if (isOutlined) it.border(EVENT_BORDER_WIDTH_DP.rdp, colors.border.rc, shape) else it }
         .clickable(openAllDayAction)
         .padding(6.rdp, 2.5f.rdp),
     contentAlignment = RemoteAlignment.TopStart,
@@ -1007,23 +1014,8 @@ private fun RemoteAllDayEventCard(
       horizontalArrangement = RemoteArrangement.SpaceBetween,
       verticalAlignment = RemoteAlignment.Top,
     ) {
-      RemoteText(
-        text = allDay.title.rs,
-        modifier = RemoteModifier.weight(1f.rf),
-        color = colors.fg.rc,
-        fontSize = 14.rsp,
-        fontWeight = RemoteFontWeight.Bold,
-        fontFamily = GoogleSansRemoteFontFamily,
-        style =
-          androidx.compose.remote.creation.compose.text.RemoteTextStyle(
-            textDecoration =
-              if (allDay.isDeclinedInvite) androidx.compose.remote.creation.compose.text.RemoteTextDecoration.LineThrough
-              else androidx.compose.remote.creation.compose.text.RemoteTextDecoration.None,
-          ),
-        maxLines = 1,
-        overflow = RemoteTextOverflow.Ellipsis,
-      )
-      RemoteEventRightIconsColumn(allDay.isRepeating, allDay.isUnacceptedInvite, cardHeightDp, colors.fg)
+      RemoteEventTitle(allDay.title, colors.fg, isDeclined, RemoteModifier.weight(1f.rf))
+      RemoteEventRightIconsColumn(allDay.isRepeating, isOutlined, cardHeightDp, colors.fg)
     }
   }
 }
@@ -1037,7 +1029,9 @@ private fun RemoteTimedEventBlock(
   palette: WidgetPalette,
 ) {
   val ev = geo.placement.event
-  val colors = palette.cardColors(ev.rawCalendarColor, ev.isUnacceptedInvite)
+  val isOutlined = ev.inviteStatus != InviteStatus.ACCEPTED
+  val isDeclined = ev.inviteStatus == InviteStatus.DECLINED
+  val colors = palette.cardColors(ev.rawCalendarColor, isOutlined)
   val shape = RemoteRoundedCornerShape(8.rdp)
   val openEventAction =
     pendingActivityAction(requestCode) {
@@ -1071,22 +1065,7 @@ private fun RemoteTimedEventBlock(
           verticalArrangement = RemoteArrangement.spacedBy(1.rdp),
           horizontalAlignment = RemoteAlignment.Start,
         ) {
-          RemoteText(
-            text = ev.title.rs,
-            modifier = RemoteModifier.fillMaxWidth(),
-            color = colors.fg.rc,
-            fontSize = 14.rsp,
-            fontWeight = RemoteFontWeight.Bold,
-            fontFamily = GoogleSansRemoteFontFamily,
-            style =
-              androidx.compose.remote.creation.compose.text.RemoteTextStyle(
-                textDecoration =
-                  if (ev.isDeclinedInvite) androidx.compose.remote.creation.compose.text.RemoteTextDecoration.LineThrough
-                  else androidx.compose.remote.creation.compose.text.RemoteTextDecoration.None,
-              ),
-            maxLines = 1,
-            overflow = RemoteTextOverflow.Ellipsis,
-          )
+          RemoteEventTitle(ev.title, colors.fg, isDeclined, RemoteModifier.fillMaxWidth())
 
           val cleanLocation = ev.location.trim()
           val showLocation = cleanLocation.isNotEmpty() && geo.heightDp >= 35f
@@ -1098,10 +1077,26 @@ private fun RemoteTimedEventBlock(
           if (showTimeSubtitle) RemoteEventSubtitleRow(MaterialClockRemoteIcon, ev.formattedTimeRange(), colors.fg)
         }
 
-        RemoteEventRightIconsColumn(ev.isRepeating, ev.isUnacceptedInvite, geo.heightDp, colors.fg)
+        RemoteEventRightIconsColumn(ev.isRepeating, isOutlined, geo.heightDp, colors.fg)
       }
     }
   }
+}
+
+@RemoteComposable
+@Composable
+private fun RemoteEventTitle(title: String, tint: Color, isDeclined: Boolean, modifier: RemoteModifier) {
+  RemoteText(
+    text = title.rs,
+    modifier = modifier,
+    color = tint.rc,
+    fontSize = 14.rsp,
+    fontWeight = RemoteFontWeight.Bold,
+    fontFamily = GoogleSansRemoteFontFamily,
+    style = if (isDeclined) DeclinedTitleStyle else NormalTitleStyle,
+    maxLines = 1,
+    overflow = RemoteTextOverflow.Ellipsis,
+  )
 }
 
 @RemoteComposable
