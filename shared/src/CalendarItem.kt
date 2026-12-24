@@ -1141,7 +1141,7 @@ object CalendarRepository {
       days = days,
       compactDateHeader = effectiveCompact,
       continuousScroll = cfg.continuousScroll,
-      showWeekNumber = !effectiveCompact && cfg.showWeekNumber,
+      showWeekNumber = !(cfg.continuousScroll && effectiveCompact) && cfg.showWeekNumber,
       pinAllDayEvents = if (cfg.continuousScroll) true else cfg.pinAllDayEvents,
       hourHeightDp = cfg.hourHeightDp,
     )
