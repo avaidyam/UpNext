@@ -981,49 +981,34 @@ private fun RemoteDashedBorderOverlay(
   heightDp: Float,
   color: Color,
 ) {
-  val strokeDp = 1.5f
-  val dashDp = 5f
-  val gapDp = 3f
-  val hCount = ((widthDp - 8f) / (dashDp + gapDp)).toInt().coerceAtLeast(2)
-  val vCount = ((heightDp - 8f) / (dashDp + gapDp)).toInt().coerceAtLeast(1)
+  val densityScale = LocalContext.current.resources.displayMetrics.densityDpi.coerceAtLeast(160) / 160f
+  val strokePx = 1.5f * densityScale
+  val insetPx = strokePx * 0.5f
+  val radiusPx = 8f * densityScale
+  val dashPx = 5f * densityScale
+  val gapPx = 3f * densityScale
+  val wPx = (widthDp * densityScale - strokePx).coerceAtLeast(1f)
+  val hPx = (heightDp * densityScale - strokePx).coerceAtLeast(1f)
 
-  RemoteBox(modifier = RemoteModifier.width(widthDp.rdp).height(heightDp.rdp)) {
-    RemoteRow(
-      modifier = RemoteModifier.fillMaxWidth().padding(4.rdp, 0.rdp),
-      horizontalArrangement = RemoteArrangement.SpaceBetween,
-    ) {
-      repeat(hCount) {
-        RemoteBox(modifier = RemoteModifier.width(dashDp.rdp).height(strokeDp.rdp).background(color.rc))
-      }
+  androidx.compose.remote.creation.compose.layout.RemoteCanvas(
+    modifier = RemoteModifier.width(widthDp.rdp).height(heightDp.rdp),
+  ) {
+    val writer = remoteCanvas.document
+    val mv = androidx.compose.remote.document.MaybeVariableFloat
+    writer.writePaint { pw ->
+      pw.setColor(color.toArgb())
+      pw.setStyle(androidx.compose.remote.core.operations.paint.PaintBundle.STYLE_STROKE)
+      pw.setStrokeWidth(mv.literal(strokePx))
+      pw.setPathEffect(androidx.compose.remote.core.operations.paint.PaintPathEffects.dash(0f, dashPx, gapPx))
     }
-    RemoteBox(modifier = RemoteModifier.fillMaxWidth().padding(0.rdp, (heightDp - strokeDp).coerceAtLeast(0f).rdp, 0.rdp, 0.rdp)) {
-      RemoteRow(
-        modifier = RemoteModifier.fillMaxWidth().padding(4.rdp, 0.rdp),
-        horizontalArrangement = RemoteArrangement.SpaceBetween,
-      ) {
-        repeat(hCount) {
-          RemoteBox(modifier = RemoteModifier.width(dashDp.rdp).height(strokeDp.rdp).background(color.rc))
-        }
-      }
-    }
-    RemoteColumn(
-      modifier = RemoteModifier.height(heightDp.rdp).padding(0.rdp, 4.rdp),
-      verticalArrangement = RemoteArrangement.SpaceBetween,
-    ) {
-      repeat(vCount) {
-        RemoteBox(modifier = RemoteModifier.width(strokeDp.rdp).height(dashDp.rdp).background(color.rc))
-      }
-    }
-    RemoteBox(modifier = RemoteModifier.padding((widthDp - strokeDp).coerceAtLeast(0f).rdp, 0.rdp, 0.rdp, 0.rdp)) {
-      RemoteColumn(
-        modifier = RemoteModifier.height(heightDp.rdp).padding(0.rdp, 4.rdp),
-        verticalArrangement = RemoteArrangement.SpaceBetween,
-      ) {
-        repeat(vCount) {
-          RemoteBox(modifier = RemoteModifier.width(strokeDp.rdp).height(dashDp.rdp).background(color.rc))
-        }
-      }
-    }
+    writer.drawRoundRect(
+      mv.literal(insetPx),
+      mv.literal(insetPx),
+      mv.literal(insetPx + wPx),
+      mv.literal(insetPx + hPx),
+      mv.literal(radiusPx),
+      mv.literal(radiusPx),
+    )
   }
 }
 
