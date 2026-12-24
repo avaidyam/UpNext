@@ -49,7 +49,6 @@ private const val SIMULTANEOUS_START_THRESHOLD_HOURS = 0.34f
 private val UNACCEPTED_ATTENDEE_STATUSES =
   setOf(
     CalendarContract.Attendees.ATTENDEE_STATUS_INVITED,
-    CalendarContract.Attendees.ATTENDEE_STATUS_TENTATIVE,
     CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED,
   )
 

@@ -37,7 +37,6 @@ import androidx.compose.remote.creation.compose.modifier.background
 import androidx.compose.remote.creation.compose.modifier.border
 import androidx.compose.remote.creation.compose.modifier.clickable
 import androidx.compose.remote.creation.compose.modifier.clip
-import androidx.compose.remote.creation.compose.modifier.drawWithContent
 import androidx.compose.remote.creation.compose.modifier.fillMaxSize
 import androidx.compose.remote.creation.compose.modifier.fillMaxWidth
 import androidx.compose.remote.creation.compose.modifier.height
@@ -975,41 +974,6 @@ private fun RemoteEventRightIconsColumn(
   }
 }
 
-private fun RemoteModifier.dashedBorder(
-  widthDp: Float,
-  heightDp: Float,
-  color: Color,
-  densityScale: Float,
-): RemoteModifier {
-  val strokePx = 1.5f * densityScale
-  val insetPx = strokePx * 0.5f
-  val radiusPx = 8f * densityScale
-  val dashPx = 5f * densityScale
-  val gapPx = 3f * densityScale
-  val wPx = (widthDp * densityScale - strokePx).coerceAtLeast(1f)
-  val hPx = (heightDp * densityScale - strokePx).coerceAtLeast(1f)
-
-  return drawWithContent {
-    drawContent()
-    val writer = remoteCanvas.document
-    val mv = androidx.compose.remote.document.MaybeVariableFloat
-    writer.writePaint { pw ->
-      pw.setColor(color.toArgb())
-      pw.setStyle(androidx.compose.remote.core.operations.paint.PaintBundle.STYLE_STROKE)
-      pw.setStrokeWidth(mv.literal(strokePx))
-      pw.setPathEffect(androidx.compose.remote.core.operations.paint.PaintPathEffects.dash(0f, dashPx, gapPx))
-    }
-    writer.drawRoundRect(
-      mv.literal(insetPx),
-      mv.literal(insetPx),
-      mv.literal(insetPx + wPx),
-      mv.literal(insetPx + hPx),
-      mv.literal(radiusPx),
-      mv.literal(radiusPx),
-    )
-  }
-}
-
 @RemoteComposable
 @Composable
 private fun RemoteAllDayEventCard(
@@ -1022,7 +986,6 @@ private fun RemoteAllDayEventCard(
 ) {
   val colors = palette.cardColors(allDay.rawCalendarColor, allDay.isUnacceptedInvite)
   val shape = RemoteRoundedCornerShape(8.rdp)
-  val densityScale = LocalContext.current.resources.displayMetrics.densityDpi.coerceAtLeast(160) / 160f
   val openAllDayAction =
     pendingActivityAction(requestCode) {
       CalendarRepository.buildOpenEventIntent(allDay.systemEventId, allDay.beginMillis, allDay.endMillis, dayStartMillis, it)
@@ -1034,13 +997,7 @@ private fun RemoteAllDayEventCard(
         .height(cardHeightDp.rdp)
         .clip(shape)
         .background(colors.bg.rc)
-        .let {
-          when {
-            allDay.isDeclinedInvite -> it.dashedBorder(cardWidthDp, cardHeightDp, colors.border, densityScale)
-            allDay.isUnacceptedInvite -> it.border(EVENT_BORDER_WIDTH_DP.rdp, colors.border.rc, shape)
-            else -> it
-          }
-        }
+        .let { if (allDay.isUnacceptedInvite) it.border(EVENT_BORDER_WIDTH_DP.rdp, colors.border.rc, shape) else it }
         .clickable(openAllDayAction)
         .padding(6.rdp, 2.5f.rdp),
     contentAlignment = RemoteAlignment.TopStart,
@@ -1057,6 +1014,12 @@ private fun RemoteAllDayEventCard(
         fontSize = 14.rsp,
         fontWeight = RemoteFontWeight.Bold,
         fontFamily = GoogleSansRemoteFontFamily,
+        style =
+          androidx.compose.remote.creation.compose.text.RemoteTextStyle(
+            textDecoration =
+              if (allDay.isDeclinedInvite) androidx.compose.remote.creation.compose.text.RemoteTextDecoration.LineThrough
+              else androidx.compose.remote.creation.compose.text.RemoteTextDecoration.None,
+          ),
         maxLines = 1,
         overflow = RemoteTextOverflow.Ellipsis,
       )
@@ -1076,7 +1039,6 @@ private fun RemoteTimedEventBlock(
   val ev = geo.placement.event
   val colors = palette.cardColors(ev.rawCalendarColor, ev.isUnacceptedInvite)
   val shape = RemoteRoundedCornerShape(8.rdp)
-  val densityScale = LocalContext.current.resources.displayMetrics.densityDpi.coerceAtLeast(160) / 160f
   val openEventAction =
     pendingActivityAction(requestCode) {
       CalendarRepository.buildOpenEventIntent(ev.systemEventId, ev.beginMillis, ev.endMillis, dayStartMillis, it)
@@ -1094,10 +1056,7 @@ private fun RemoteTimedEventBlock(
           .height(geo.heightDp.rdp)
           .clip(shape)
           .background(colors.bg.rc)
-          .let {
-            if (ev.isDeclinedInvite) it.dashedBorder(geo.widthDp, geo.heightDp, colors.border, densityScale)
-            else it.border(EVENT_BORDER_WIDTH_DP.rdp, colors.border.rc, shape)
-          }
+          .border(EVENT_BORDER_WIDTH_DP.rdp, colors.border.rc, shape)
           .clickable(openEventAction)
           .padding(6.rdp, 2.5f.rdp),
       contentAlignment = RemoteAlignment.TopStart,
@@ -1119,6 +1078,12 @@ private fun RemoteTimedEventBlock(
             fontSize = 14.rsp,
             fontWeight = RemoteFontWeight.Bold,
             fontFamily = GoogleSansRemoteFontFamily,
+            style =
+              androidx.compose.remote.creation.compose.text.RemoteTextStyle(
+                textDecoration =
+                  if (ev.isDeclinedInvite) androidx.compose.remote.creation.compose.text.RemoteTextDecoration.LineThrough
+                  else androidx.compose.remote.creation.compose.text.RemoteTextDecoration.None,
+              ),
             maxLines = 1,
             overflow = RemoteTextOverflow.Ellipsis,
           )
