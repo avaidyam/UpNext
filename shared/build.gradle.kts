@@ -36,7 +36,6 @@ android {
 dependencies {
   api(platform(libs.compose.bom))
   api(libs.activity.compose)
-  api(libs.compose.material.icons.core)
   api(libs.compose.material3)
   api(libs.compose.ui)
   api(libs.compose.ui.tooling.preview)

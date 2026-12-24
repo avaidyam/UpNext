@@ -140,11 +140,23 @@ private fun resolveWidgetPalette(context: Context, scheme: ColorScheme, widgetBg
   )
 }
 
-private fun buildMaterialRemoteIcon(name: String, pathData: String): RemoteImageVector =
+private fun buildMaterialIcon(name: String, pathData: String): ImageVector =
   ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
     .addPath(pathData = addPathNodes(pathData), fill = SolidColor(Color.Black))
     .build()
-    .toRemoteImageVector()
+
+val MaterialAddIcon: ImageVector by lazy {
+  buildMaterialIcon("MaterialAdd", "M19,13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z")
+}
+val MaterialLockIcon: ImageVector by lazy {
+  buildMaterialIcon(
+    "MaterialLock",
+    "M18,8h-1V6c0,-2.76 -2.24,-5 -5,-5S7,3.24 7,6v2H6c-1.1,0 -2,0.9 -2,2v10c0,1.1 0.9,2 2,2h12c1.1,0 2,-0.9 2,-2V10c0,-1.1 -0.9,-2 -2,-2zM12,17c-1.1,0 -2,-0.9 -2,-2s0.9,-2 2,-2 2,0.9 2,2 -0.9,2 -2,2zM15.1,8H8.9V6c0,-1.71 1.39,-3.1 3.1,-3.1 1.71,0 3.1,1.39 3.1,3.1v2z",
+  )
+}
+
+private fun buildMaterialRemoteIcon(name: String, pathData: String): RemoteImageVector =
+  buildMaterialIcon(name, pathData).toRemoteImageVector()
 
 private val MaterialRepeatRemoteIcon by lazy {
   buildMaterialRemoteIcon("MaterialRepeat", "M7,7h10v3l4,-4 -4,-4v3L5,5v6h2L7,7zM17,17L7,17v-3l-4,4 4,4v-3h12v-6h-2v4z")

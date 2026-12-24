@@ -27,8 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -595,7 +593,7 @@ fun CalendarPermissionCard(onGrantClick: () -> Unit) {
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-      Icon(Icons.Default.Lock, contentDescription = null, modifier = Modifier.size(22.dp))
+      Icon(MaterialLockIcon, contentDescription = null, modifier = Modifier.size(22.dp))
       Text("Allow Calendar access to select your system calendars.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
       Button(onClick = onGrantClick, shape = MaterialTheme.shapes.small, modifier = Modifier.testTag("grant_calendar_permission_button")) {
         Text("Allow", fontWeight = FontWeight.Bold)

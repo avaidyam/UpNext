@@ -19,8 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -312,7 +310,7 @@ fun WearWidgetSettingsScreen(onDone: () -> Unit) {
               Text("Allow Calendar access to select your system calendars.")
               Button(
                 onClick = onRequestPermission,
-                icon = { Icon(Icons.Default.Lock, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                icon = { Icon(MaterialLockIcon, contentDescription = null, modifier = Modifier.size(18.dp)) },
                 label = { Text("Allow", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
               )

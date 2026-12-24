@@ -61,5 +61,4 @@ android {
 
 dependencies {
   implementation(project(":shared"))
-  debugImplementation(libs.compose.ui.tooling)
 }
