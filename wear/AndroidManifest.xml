@@ -35,7 +35,7 @@
         android:allowBackup="true"
         android:icon="@drawable/ic_launcher"
         android:roundIcon="@drawable/ic_launcher"
-        android:label="@string/app_name"
+        android:label="Up Next"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
 
@@ -46,7 +46,7 @@
         <activity
             android:name=".WearMainActivity"
             android:exported="true"
-            android:label="@string/app_name"
+            android:label="Up Next"
             android:taskAffinity=""
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
             <intent-filter>
@@ -71,7 +71,7 @@
         <service
             android:name=".DayBlockWearWidgetService"
             android:exported="true"
-            android:label="@string/app_name"
+            android:label="Up Next"
             android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
             <intent-filter>
                 <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
