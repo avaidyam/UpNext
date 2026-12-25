@@ -134,10 +134,12 @@ private data class WidgetPalette(
   }
 }
 
-// Maps Google Calendar's 24 DB RGB hex codes to their sampled Material 3 Expressive light-mode
-// shades. Dark mode is derived smoothly via HSL so both built-in and custom colors stay cohesive.
+// Maps Google Calendar's Modern (24), Classic calendar (24), and Classic event (11) DB RGB hex
+// codes to their sampled Material 3 Expressive light-mode shades. Dark mode is derived smoothly
+// via HSL so both built-in and custom colors stay cohesive.
 private val EXPRESSIVE_EVENT_COLORS: Map<Int, Int> =
   mapOf(
+    // Modern (Calendar & Event)
     0xAD1457 to 0xC15376, // Radicchio
     0xD81B60 to 0xE15E7E, // Cherry Blossom
     0xE67C73 to 0xEE978E, // Flamingo
@@ -162,6 +164,43 @@ private val EXPRESSIVE_EVENT_COLORS: Map<Int, Int> =
     0x795548 to 0x967468, // Cocoa
     0x616161 to 0x7E7E7E, // Graphite
     0xA79B8E to 0xBAAEA0, // Birch
+    // Classic calendar aliases
+    0xCCA6AC to 0xC15376, // Radicchio
+    0xF691B2 to 0xE15E7E, // Cherry Blossom
+    0xD06B64 to 0xEE978E, // Flamingo
+    0xF83A22 to 0xE3583B, // Tomato
+    0xFA573C to 0xFA7B50, // Tangerine
+    0xFF7537 to 0xF78C48, // Pumpkin
+    0xFFAD46 to 0xF6A94F, // Mango
+    0xFAD165 to 0xFBCA61, // Banana
+    0xFBE983 to 0xECD06F, // Citron
+    0xB3DC6C to 0xD0D466, // Avocado
+    0x7BD148 to 0x98C26C, // Pistachio
+    0x16A765 to 0x509866, // Basil
+    0x92E1C0 to 0x69C594, // Sage
+    0x42D692 to 0x54ACA0, // Eucalyptus
+    0x9FE1E7 to 0x66AEE9, // Peacock
+    0x9FC6E7 to 0x7A9CF5, // Cobalt
+    0x9A9CFF to 0x949DD4, // Lavender
+    0x4986E7 to 0x6E71C2, // Blueberry
+    0xB99AFF to 0xC2B0E2, // Wisteria
+    0xA47AE2 to 0xB186BE, // Amethyst
+    0xCD74E6 to 0xA55AB9, // Grape
+    0xAC725E to 0x967468, // Cocoa
+    0xC2C2C2 to 0x7E7E7E, // Graphite
+    0xCABDBF to 0xBAAEA0, // Birch
+    // Classic event aliases
+    0xA4BDFC to 0x949DD4, // Lavender
+    0x7AE7BF to 0x69C594, // Sage
+    0xDBADFF to 0xA55AB9, // Grape
+    0xFF887C to 0xEE978E, // Flamingo
+    0xFBD75B to 0xFBCA61, // Banana
+    0xFFB878 to 0xFA7B50, // Tangerine
+    0x46D6DB to 0x66AEE9, // Peacock
+    0xE1E1E1 to 0x7E7E7E, // Graphite
+    0x5484ED to 0x6E71C2, // Blueberry
+    0x51B749 to 0x509866, // Basil
+    0xDC2127 to 0xE3583B, // Tomato
   )
 
 private fun Color.toDarkEventColor(): Color =
