@@ -164,13 +164,11 @@ data class RemoteDayColumnSpec(
 
       val yTopDp = (clippedStart - windowStartHour) * hourHeightDp + 1f
       val yBottomDp = (clippedEnd - windowStartHour) * hourHeightDp - 1f
-      val gapDp = if (placement.totalColumns > 1) 2.5f else 0f
-
       NativeEventBlockGeometry(
         placement = placement,
         xOffsetDp = gutterWidthDp + placement.xFractionStart * usableGridWidthDp,
         yOffsetDp = yTopDp,
-        widthDp = (placement.xFractionWidth * usableGridWidthDp - gapDp).coerceAtLeast(34f),
+        widthDp = (placement.xFractionWidth * usableGridWidthDp).coerceAtLeast(34f),
         heightDp = max(yBottomDp - yTopDp, 26f),
       )
     }
