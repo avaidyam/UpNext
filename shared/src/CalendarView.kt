@@ -134,21 +134,34 @@ private data class WidgetPalette(
   }
 }
 
-// Maps Google Calendar's legacy DB RGB hex codes to Material 3 Expressive-compatible
+// Maps Google Calendar's 24 DB RGB hex codes to Material 3 Expressive-compatible
 // light/dark tonal shades so events look soft and cohesive instead of harsh raw RGB.
 private val EXPRESSIVE_EVENT_COLORS: Map<Int, Pair<Int, Int>> =
   mapOf(
-    0xD50000 to (0xE46962 to 0xB3261E), // Tomato
+    0xAD1457 to (0xCC6B96 to 0x8E2457), // Radicchio
+    0xD81B60 to (0xDE7098 to 0xAD295C), // Cherry Blossom
     0xE67C73 to (0xEB958E to 0xC46860), // Flamingo
+    0xD50000 to (0xE46962 to 0xB3261E), // Tomato
     0xF4511E to (0xF28B6B to 0xD95930), // Tangerine
+    0xEF6C00 to (0xF29F5E to 0xCC6A1E), // Pumpkin
+    0xF09300 to (0xF2B85E to 0xCC861E), // Mango
     0xF6BF26 to (0xF2CF66 to 0xD4A82C), // Banana
-    0x33B679 to (0x67BE96 to 0x3D996C), // Sage
+    0xE4C441 to (0xEAD37A to 0xC2A738), // Citron
+    0xC0CA33 to (0xCFD76B to 0x9CA629), // Avocado
+    0x7CB342 to (0x9EC973 to 0x679438), // Pistachio
     0x0B8043 to (0x53A675 to 0x2B7A4B), // Basil
+    0x33B679 to (0x67BE96 to 0x3D996C), // Sage
+    0x009688 to (0x52B5AB to 0x1E7D73), // Eucalyptus
     0x039BE5 to (0x64B5E6 to 0x2B88C7), // Peacock
-    0x3F51B5 to (0x8D97D6 to 0x5C67B5), // Blueberry
+    0x4285F4 to (0x7AA7F5 to 0x3A6EC7), // Cobalt
     0x7986CB to (0xA3AADB to 0x707AB5), // Lavender
+    0x3F51B5 to (0x8D97D6 to 0x5C67B5), // Blueberry
+    0xB39DDB to (0xC9B9E6 to 0x9682BD), // Wisteria
+    0x9E69AF to (0xBC92C9 to 0x825591), // Amethyst
     0x8E24AA to (0xB368C4 to 0x8E43A1), // Grape
+    0x795548 to (0xA3867C to 0x6E4D41), // Cocoa
     0x616161 to (0x909296 to 0x6E7075), // Graphite
+    0xA79B8E to (0xC4B9AE to 0x8A7F74), // Birch
   )
 
 private fun mapExpressiveEventColor(rawArgb: Int, isLightTheme: Boolean): Color {
