@@ -466,6 +466,21 @@ fun WearWidgetSettingsScreen(onDone: () -> Unit) {
           )
         }
 
+        item(key = "opt_expressive_colors", contentType = "switch") {
+          WearConfigSwitch(
+            label = "Expressive Event Colors",
+            description = "Soft Material 3 shades for events",
+            checkedProvider = { state.config.useExpressiveColors },
+            onCheckedChange = { enabled -> updateConfig { it.copy(useExpressiveColors = enabled) } },
+            transformation = rememberSurfaceTransformation(transformationSpec),
+            modifier =
+              Modifier.fillMaxWidth()
+                .transformedHeight(this, transformationSpec)
+                .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
+                .testTag("use_expressive_colors_switch"),
+          )
+        }
+
         item(key = "opt_hide_month", contentType = "switch") {
           WearConfigSwitch(
             label = "Hide Month Header",

@@ -102,13 +102,16 @@ private data class WidgetPalette(
   val onSurfaceVariant: Color,
   val divider: Color,
   val isLightTheme: Boolean,
+  val useExpressiveColors: Boolean = false,
 ) {
   fun resolveEventColor(rawArgb: Int?): Color =
-    rawArgb?.takeIf { it != 0 }?.let { mapExpressiveEventColor(it, isLightTheme) } ?: primary
+    rawArgb?.takeIf { it != 0 }?.let {
+      if (useExpressiveColors) mapExpressiveEventColor(it, isLightTheme) else Color(it).opaque()
+    } ?: primary
 
   fun calendarBarColor(rawEventColor: Int?, rawCalendarColor: Int?): Color? {
     val calArgb = rawCalendarColor?.takeIf { it != 0 } ?: return null
-    val calColor = mapExpressiveEventColor(calArgb, isLightTheme)
+    val calColor = resolveEventColor(calArgb)
     val eventColor = resolveEventColor(rawEventColor)
     return calColor.takeIf { it != eventColor }
   }
@@ -171,7 +174,12 @@ private fun mapExpressiveEventColor(rawArgb: Int, isLightTheme: Boolean): Color 
   return Color(0xFF000000.toInt() or mappedRgb)
 }
 
-private fun resolveWidgetPalette(context: Context, scheme: ColorScheme, widgetBgColor: Color? = null): WidgetPalette {
+private fun resolveWidgetPalette(
+  context: Context,
+  scheme: ColorScheme,
+  widgetBgColor: Color? = null,
+  useExpressiveColors: Boolean = false,
+): WidgetPalette {
   val isLightTheme = scheme.surface.luminance() > 0.5f
   return WidgetPalette(
     widgetBg = (widgetBgColor ?: if (isLightTheme) scheme.surfaceContainer else scheme.surfaceContainerHighest).opaque(),
@@ -186,6 +194,7 @@ private fun resolveWidgetPalette(context: Context, scheme: ColorScheme, widgetBg
     onSurfaceVariant = scheme.onSurfaceVariant.opaque(),
     divider = scheme.outlineVariant.opaque(),
     isLightTheme = isLightTheme,
+    useExpressiveColors = useExpressiveColors,
   )
 }
 
@@ -341,7 +350,7 @@ fun DayBlockRemoteWidgetContent(
   val hourHeightDp = document.hourHeightDp.coerceIn(MIN_HOUR_HEIGHT_DP, MAX_HOUR_HEIGHT_DP)
   val validWidgetId = CalendarRepository.isValidWidgetId(appWidgetId)
   val widgetRequestOffset = if (validWidgetId) (appWidgetId and 0x3FFF) * 100_000 else 0
-  val palette = resolveWidgetPalette(LocalContext.current, scheme, widgetBgColor)
+  val palette = resolveWidgetPalette(LocalContext.current, scheme, widgetBgColor, document.useExpressiveColors)
 
   val visibleDays = document.days
   val showEmptyPrompt =

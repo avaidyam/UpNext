@@ -492,6 +492,15 @@ fun DisplayOptionsCard(
       )
 
       OptionSwitchRow(
+        title = "Expressive Event Colors",
+        description = "Remap Google Calendar colors to soft Material 3 Expressive shades.",
+        checked = config.useExpressiveColors,
+        onCheckedChange = { enabled -> onUpdateConfig { it.copy(useExpressiveColors = enabled) } },
+        rowTestTag = "use_expressive_colors_row",
+        switchTestTag = "use_expressive_colors_switch",
+      )
+
+      OptionSwitchRow(
         title = "Hide Month Header",
         description = "Omit the month title and add-event button at the top.",
         checked = config.hideMonthHeader,
