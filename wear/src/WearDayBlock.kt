@@ -315,3 +315,89 @@ private fun WearMainChromePreview() {
     )
   }
 }
+
+private fun samplePreviewDocument(continuousScroll: Boolean, dayCount: Int): RemoteDayViewDocument {
+  val dayLabels = listOf("Fri" to "25", "Sat" to "26", "Sun" to "27", "Mon" to "28")
+  val days = (0 until dayCount).map { idx ->
+    val (dow, num) = dayLabels[idx % dayLabels.size]
+    val events =
+      listOf(
+        CalendarEvent(systemEventId = idx * 10L + 1, dayIndex = idx, title = "Standup", startHour = 9f, endHour = 9.75f, rawCalendarColor = 0x039BE5),
+        CalendarEvent(systemEventId = idx * 10L + 2, dayIndex = idx, title = "Design Review", startHour = 10f, endHour = 11.5f, rawCalendarColor = 0xF6BF26, location = "Room 4B"),
+        CalendarEvent(systemEventId = idx * 10L + 3, dayIndex = idx, title = "1:1 Sync", startHour = 10f, endHour = 11f, rawCalendarColor = 0xE67C73),
+        CalendarEvent(systemEventId = idx * 10L + 4, dayIndex = idx, title = "Focus Time", startHour = 13f, endHour = 15f, rawCalendarColor = 0x33B679),
+      )
+    RemoteDayColumnSpec(
+      dayIndex = idx,
+      headerDayOfWeek = dow,
+      headerDayNumber = num,
+      dateSubtitle = "$dow $num",
+      weekNumberLabel = "W52",
+      monthHeaderLabel = if (idx == 0) "December" else null,
+      monthHeaderYear = if (idx == 0) "2026" else null,
+      showCreateEventButton = idx == 0,
+      allDayEvents = if (idx == 0) listOf(CalendarEvent(systemEventId = 99L, dayIndex = 0, title = "Holiday", startHour = 0f, endHour = 24f, rawCalendarColor = 0xF6BF26, isAllDay = true)) else emptyList(),
+      windowStartHour = 8,
+      windowEndHour = 16,
+      placements = computeOverlapPlacements(events),
+    )
+  }
+  return RemoteDayViewDocument(
+    currentTimeHour = 9.6f,
+    currentTimeFormatted = "9:37",
+    days = days,
+    compactDateHeader = true,
+    continuousScroll = continuousScroll,
+    showWeekNumber = false,
+    pinAllDayEvents = true,
+  )
+}
+
+@androidx.compose.runtime.Composable
+private fun WidgetRemotePlayerPreviewHost(continuousScroll: Boolean, dayCount: Int, widthDp: Float, heightDp: Float) {
+  val context = LocalContext.current
+  val scheme = androidx.compose.material3.lightColorScheme()
+  val captured =
+    remember<CapturedRemoteDayWidget?>(continuousScroll, dayCount, widthDp, heightDp) {
+      val doc = samplePreviewDocument(continuousScroll, dayCount)
+      runCatching {
+        kotlinx.coroutines.runBlocking {
+          captureRemoteDayWidget(
+            context = context,
+            document = doc,
+            selectedCalendarsCount = 1,
+            scheme = scheme,
+            widgetWidthDp = widthDp,
+            widgetHeightDp = heightDp,
+            emptyPromptIntent = { android.content.Intent() },
+          ).getOrThrow()
+        }
+      }.getOrNull()
+    }
+  if (captured != null) {
+    val coreDocument = remember(captured.capturedDocument.bytes) {
+      RemoteDocument(captured.capturedDocument.bytes).document
+    }
+    RemoteDocumentPlayer(
+      document = coreDocument,
+      documentWidth = captured.widthPx,
+      documentHeight = captured.heightPx,
+      modifier = Modifier.fillMaxSize(),
+      onAction = { _, _ -> },
+      onNamedAction = { _, _, _ -> },
+    )
+  }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Continuous Scroll 1x3", widthDp = 110, heightDp = 330, showBackground = true)
+@androidx.compose.runtime.Composable
+private fun WidgetContinuousScroll1x3Preview() {
+  WidgetRemotePlayerPreviewHost(continuousScroll = true, dayCount = 1, widthDp = 110f, heightDp = 330f)
+}
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Multi Day 4x4", widthDp = 420, heightDp = 420, showBackground = true)
+@androidx.compose.runtime.Composable
+private fun WidgetMultiDay4x4Preview() {
+  WidgetRemotePlayerPreviewHost(continuousScroll = false, dayCount = 4, widthDp = 420f, heightDp = 420f)
+}
+

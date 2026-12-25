@@ -67,4 +67,5 @@ dependencies {
   implementation(libs.glance.wear.core)
   implementation(libs.wear.compose.foundation)
   implementation(libs.wear.compose.material3)
+  debugImplementation(libs.compose.ui.tooling)
 }
