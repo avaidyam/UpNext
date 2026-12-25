@@ -307,9 +307,18 @@ private fun androidx.compose.foundation.layout.BoxScope.WearEdgeButtons(
 )
 @androidx.compose.runtime.Composable
 private fun WearMainChromePreview() {
+  val darkScheme = androidx.compose.material3.darkColorScheme()
   Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+    WidgetRemotePlayerPreviewHost(
+      continuousScroll = true,
+      dayCount = 1,
+      widthDp = 216f,
+      heightDp = 216f,
+      scheme = darkScheme,
+      widgetBgColor = Color.Black,
+    )
     WearEdgeButtons(
-      scheme = androidx.compose.material3.darkColorScheme(),
+      scheme = darkScheme,
       onCreateEvent = {},
       onOpenOptions = {},
     )
@@ -384,11 +393,17 @@ private fun samplePreviewDocument(continuousScroll: Boolean, dayCount: Int): Rem
 }
 
 @androidx.compose.runtime.Composable
-private fun WidgetRemotePlayerPreviewHost(continuousScroll: Boolean, dayCount: Int, widthDp: Float, heightDp: Float) {
+private fun WidgetRemotePlayerPreviewHost(
+  continuousScroll: Boolean,
+  dayCount: Int,
+  widthDp: Float,
+  heightDp: Float,
+  scheme: androidx.compose.material3.ColorScheme = androidx.compose.material3.lightColorScheme(),
+  widgetBgColor: Color? = null,
+) {
   val context = LocalContext.current
-  val scheme = androidx.compose.material3.lightColorScheme()
   val result =
-    remember<Result<CapturedRemoteDayWidget>>(continuousScroll, dayCount, widthDp, heightDp) {
+    remember<Result<CapturedRemoteDayWidget>>(continuousScroll, dayCount, widthDp, heightDp, scheme, widgetBgColor) {
       val doc = samplePreviewDocument(continuousScroll, dayCount)
       runCatching {
         kotlinx.coroutines.runBlocking {
@@ -400,6 +415,7 @@ private fun WidgetRemotePlayerPreviewHost(continuousScroll: Boolean, dayCount: I
             widgetWidthDp = widthDp,
             widgetHeightDp = heightDp,
             emptyPromptIntent = { android.content.Intent() },
+            widgetBgColor = widgetBgColor,
           ).getOrThrow()
         }
       }
