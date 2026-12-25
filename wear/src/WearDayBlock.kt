@@ -227,6 +227,7 @@ class WearMainActivity : ComponentActivity() {
                   widgetHeightDp = heightDp,
                   emptyPromptIntent = ::wearSettingsIntent,
                   widgetBgColor = Color.Black,
+                  isWearEdgeButtons = true,
                 ).getOrNull()
               }
           }
@@ -321,11 +322,7 @@ private fun WearMainChromePreview() {
       heightDp = 216f,
       scheme = darkScheme,
       widgetBgColor = Color.Black,
-    )
-    WearEdgeButtons(
-      scheme = darkScheme,
-      onCreateEvent = {},
-      onOpenOptions = {},
+      isWearEdgeButtons = true,
     )
   }
 }
@@ -405,10 +402,11 @@ private fun WidgetRemotePlayerPreviewHost(
   heightDp: Float,
   scheme: androidx.compose.material3.ColorScheme = androidx.compose.material3.lightColorScheme(),
   widgetBgColor: Color? = null,
+  isWearEdgeButtons: Boolean = false,
 ) {
   val context = LocalContext.current
   val result =
-    remember<Result<CapturedRemoteDayWidget>>(continuousScroll, dayCount, widthDp, heightDp, scheme, widgetBgColor) {
+    remember<Result<CapturedRemoteDayWidget>>(continuousScroll, dayCount, widthDp, heightDp, scheme, widgetBgColor, isWearEdgeButtons) {
       val doc = samplePreviewDocument(continuousScroll, dayCount)
       runCatching {
         kotlinx.coroutines.runBlocking {
@@ -421,6 +419,7 @@ private fun WidgetRemotePlayerPreviewHost(
             widgetHeightDp = heightDp,
             emptyPromptIntent = { android.content.Intent() },
             widgetBgColor = widgetBgColor,
+            isWearEdgeButtons = isWearEdgeButtons,
           ).getOrThrow()
         }
       }

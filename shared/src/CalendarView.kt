@@ -338,6 +338,7 @@ suspend fun captureRemoteDayWidget(
   appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID,
   emptyPromptIntent: ((Context) -> Intent)? = null,
   widgetBgColor: Color? = null,
+  isWearEdgeButtons: Boolean = false,
 ): Result<CapturedRemoteDayWidget> =
   runCatching {
     val appCtx = context.applicationContext ?: context
@@ -364,6 +365,7 @@ suspend fun captureRemoteDayWidget(
           appWidgetId,
           emptyPromptIntent,
           widgetBgColor,
+          isWearEdgeButtons,
         )
       }
     check(capturedDoc.bytes.isNotEmpty()) { "captureSingleRemoteDocument produced empty byte buffer" }
@@ -390,6 +392,7 @@ fun DayBlockRemoteWidgetContent(
   appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID,
   emptyPromptIntent: ((Context) -> Intent)? = null,
   widgetBgColor: Color? = null,
+  isWearEdgeButtons: Boolean = false,
 ) {
   val containerWidthDp = widgetWidthDp.takeIf { it > 100f } ?: 320f
   val gutterWidthDp = 38f
@@ -450,6 +453,28 @@ fun DayBlockRemoteWidgetContent(
         verticalArrangement = RemoteArrangement.Top,
         horizontalAlignment = RemoteAlignment.Start,
       ) {
+        if (isWearEdgeButtons) {
+          val createAction =
+            pendingActivityAction(widgetRequestOffset + 101) { CalendarRepository.buildCreateEventIntent(it) }
+          RemoteBox(
+            modifier = RemoteModifier.fillMaxWidth().padding(0.rdp, 4.rdp, 0.rdp, 4.rdp),
+            contentAlignment = RemoteAlignment.Center,
+          ) {
+            RemoteBox(
+              modifier =
+                RemoteModifier.width(120.rdp)
+                  .height(38.rdp)
+                  .clip(RemoteRoundedCornerShape(48.rdp, 48.rdp, 18.rdp, 18.rdp))
+                  .background(palette.primary.rc)
+                  .clickableOrNone(createAction),
+              contentAlignment = RemoteAlignment.Center,
+            ) {
+              val barMod = RemoteModifier.clip(RemoteRoundedCornerShape(1.rdp)).background(palette.onPrimary.rc)
+              RemoteBox(modifier = barMod.width(12.rdp).height(2.rdp))
+              RemoteBox(modifier = barMod.width(2.rdp).height(12.rdp))
+            }
+          }
+        }
         for ((idx, colSpec) in visibleDays.withIndex()) {
           RemoteSingleDayTimelineSection(
             colSpec = colSpec,
@@ -466,7 +491,37 @@ fun DayBlockRemoteWidgetContent(
             hourHeightDp = hourHeightDp,
           )
         }
-        RemoteBox(modifier = RemoteModifier.fillMaxWidth().height(12.rdp))
+        if (isWearEdgeButtons) {
+          val optionsAction =
+            pendingActivityAction(widgetRequestOffset + 102) { ctx ->
+              emptyPromptIntent?.invoke(ctx) ?: Intent()
+            }
+          RemoteBox(
+            modifier = RemoteModifier.fillMaxWidth().padding(0.rdp, 6.rdp, 0.rdp, 6.rdp),
+            contentAlignment = RemoteAlignment.Center,
+          ) {
+            RemoteBox(
+              modifier =
+                RemoteModifier.width(120.rdp)
+                  .height(38.rdp)
+                  .clip(RemoteRoundedCornerShape(18.rdp, 18.rdp, 48.rdp, 48.rdp))
+                  .background(palette.secondaryContainer.rc)
+                  .clickableOrNone(optionsAction),
+              contentAlignment = RemoteAlignment.Center,
+            ) {
+              RemoteText(
+                text = "Options".rs,
+                color = palette.onSecondaryContainer.rc,
+                fontSize = 12.rsp,
+                fontWeight = RemoteFontWeight.Bold,
+                fontFamily = GoogleSansRemoteFontFamily,
+                maxLines = 1,
+              )
+            }
+          }
+        } else {
+          RemoteBox(modifier = RemoteModifier.fillMaxWidth().height(12.rdp))
+        }
       }
     } else if (visibleDays.isNotEmpty()) {
       RemoteMultiDayColumnsContent(
