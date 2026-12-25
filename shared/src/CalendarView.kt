@@ -1094,7 +1094,7 @@ private fun RemoteTimedEventBlock(
   val isOutlined = ev.inviteStatus != InviteStatus.ACCEPTED
   val isDeclined = ev.inviteStatus == InviteStatus.DECLINED
   val colors = palette.cardColors(ev.rawCalendarColor, isOutlined)
-  val calBarColor = palette.calendarBarColor(ev.rawCalendarColor, ev.calendarColor)
+  val calBarColor = palette.resolveEventColor(ev.calendarColor ?: ev.rawCalendarColor)
   val shape = RemoteRoundedCornerShape(8.rdp)
   val openEventAction =
     pendingActivityAction(requestCode) {
@@ -1114,26 +1114,23 @@ private fun RemoteTimedEventBlock(
           .clip(shape)
           .background(colors.bg.rc)
           .border(EVENT_BORDER_WIDTH_DP.rdp, colors.border.rc, shape)
-          .clickable(openEventAction)
-          .padding(if (calBarColor != null) 4.rdp else 6.rdp, 2.5f.rdp, 6.rdp, 2.5f.rdp),
-      contentAlignment = RemoteAlignment.TopStart,
+          .clickable(openEventAction),
+      contentAlignment = RemoteAlignment.CenterStart,
     ) {
+      RemoteBox(
+        modifier =
+          RemoteModifier
+            .padding(2.rdp, 0.rdp, 0.rdp, 0.rdp)
+            .width(4.rdp)
+            .height((geo.heightDp - 8f).coerceAtLeast(8f).rdp)
+            .clip(RemoteRoundedCornerShape(999.rdp))
+            .background(calBarColor.rc),
+      )
       RemoteRow(
-        modifier = RemoteModifier.fillMaxSize(),
+        modifier = RemoteModifier.fillMaxSize().padding(6.rdp, 2.5f.rdp),
         horizontalArrangement = RemoteArrangement.SpaceBetween,
         verticalAlignment = RemoteAlignment.Top,
       ) {
-        if (calBarColor != null) {
-          RemoteBox(
-            modifier =
-              RemoteModifier
-                .width(4.rdp)
-                .height((geo.heightDp - 8f).coerceAtLeast(8f).rdp)
-                .clip(RemoteRoundedCornerShape(999.rdp))
-                .background(calBarColor.rc),
-          )
-          RemoteBox(modifier = RemoteModifier.width(5.rdp))
-        }
         RemoteColumn(
           modifier = RemoteModifier.weight(1f.rf),
           verticalArrangement = RemoteArrangement.spacedBy(1.rdp),
