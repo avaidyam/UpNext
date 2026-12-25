@@ -134,41 +134,49 @@ private data class WidgetPalette(
   }
 }
 
-// Maps Google Calendar's 24 DB RGB hex codes to Material 3 Expressive-compatible
-// light/dark tonal shades so events look soft and cohesive instead of harsh raw RGB.
-private val EXPRESSIVE_EVENT_COLORS: Map<Int, Pair<Int, Int>> =
+// Maps Google Calendar's 24 DB RGB hex codes to their sampled Material 3 Expressive light-mode
+// shades. Dark mode is derived smoothly via HSL so both built-in and custom colors stay cohesive.
+private val EXPRESSIVE_EVENT_COLORS: Map<Int, Int> =
   mapOf(
-    0xAD1457 to (0xC15376 to 0xC35B7C), // Radicchio
-    0xD81B60 to (0xE15E7E to 0xD85B79), // Cherry Blossom
-    0xE67C73 to (0xEE978E to 0xD4847B), // Flamingo
-    0xD50000 to (0xE3583B to 0xDE583D), // Tomato
-    0xF4511E to (0xFA7B50 to 0xE26B43), // Tangerine
-    0xEF6C00 to (0xF78C48 to 0xDB793A), // Pumpkin
-    0xF09300 to (0xF6A94F to 0xDE9642), // Mango
-    0xF6BF26 to (0xFBCA61 to 0xE6BA57), // Banana
-    0xE4C441 to (0xECD06F to 0xD8BD62), // Citron
-    0xC0CA33 to (0xD0D466 to 0xBCC15B), // Avocado
-    0x7CB342 to (0x98C26C to 0x87AC5C), // Pistachio
-    0x0B8043 to (0x509866 to 0x4E9364), // Basil
-    0x33B679 to (0x69C594 to 0x59AF80), // Sage
-    0x009688 to (0x54ACA0 to 0x479A90), // Eucalyptus
-    0x039BE5 to (0x66AEE9 to 0x5398CF), // Peacock
-    0x4285F4 to (0x7A9CF5 to 0x6B8CDD), // Cobalt
-    0x7986CB to (0x949DD4 to 0x848BC1), // Lavender
-    0x3F51B5 to (0x6E71C2 to 0x7577C4), // Blueberry
-    0xB39DDB to (0xC2B0E2 to 0xAE9CCC), // Wisteria
-    0x9E69AF to (0xB186BE to 0xA47CB0), // Amethyst
-    0x8E24AA to (0xA55AB9 to 0xAA61BB), // Grape
-    0x795548 to (0x967468 to 0x98786B), // Cocoa
-    0x616161 to (0x7E7E7E to 0x808080), // Graphite
-    0xA79B8E to (0xBAAEA0 to 0xA5998B), // Birch
+    0xAD1457 to 0xC15376, // Radicchio
+    0xD81B60 to 0xE15E7E, // Cherry Blossom
+    0xE67C73 to 0xEE978E, // Flamingo
+    0xD50000 to 0xE3583B, // Tomato
+    0xF4511E to 0xFA7B50, // Tangerine
+    0xEF6C00 to 0xF78C48, // Pumpkin
+    0xF09300 to 0xF6A94F, // Mango
+    0xF6BF26 to 0xFBCA61, // Banana
+    0xE4C441 to 0xECD06F, // Citron
+    0xC0CA33 to 0xD0D466, // Avocado
+    0x7CB342 to 0x98C26C, // Pistachio
+    0x0B8043 to 0x509866, // Basil
+    0x33B679 to 0x69C594, // Sage
+    0x009688 to 0x54ACA0, // Eucalyptus
+    0x039BE5 to 0x66AEE9, // Peacock
+    0x4285F4 to 0x7A9CF5, // Cobalt
+    0x7986CB to 0x949DD4, // Lavender
+    0x3F51B5 to 0x6E71C2, // Blueberry
+    0xB39DDB to 0xC2B0E2, // Wisteria
+    0x9E69AF to 0xB186BE, // Amethyst
+    0x8E24AA to 0xA55AB9, // Grape
+    0x795548 to 0x967468, // Cocoa
+    0x616161 to 0x7E7E7E, // Graphite
+    0xA79B8E to 0xBAAEA0, // Birch
   )
+
+private fun Color.toDarkEventColor(): Color =
+  FloatArray(3)
+    .also {
+      ColorUtils.colorToHSL(toArgb(), it)
+      it[1] = (it[1] * 0.90f).coerceIn(0f, 1f)
+      it[2] *= 1f - 0.10f * ((it[2] - 0.45f) / 0.30f).coerceIn(0f, 1f)
+    }
+    .let { Color(ColorUtils.HSLToColor(it)) }
 
 private fun mapExpressiveEventColor(rawArgb: Int, isLightTheme: Boolean): Color {
   val rgb = rawArgb and 0x00FFFFFF
-  val pair = EXPRESSIVE_EVENT_COLORS[rgb] ?: return Color(rawArgb).opaque()
-  val mappedRgb = if (isLightTheme) pair.first else pair.second
-  return Color(0xFF000000.toInt() or mappedRgb)
+  val baseColor = Color(0xFF000000.toInt() or (EXPRESSIVE_EVENT_COLORS[rgb] ?: rgb))
+  return if (isLightTheme) baseColor else baseColor.toDarkEventColor()
 }
 
 private fun resolveWidgetPalette(context: Context, scheme: ColorScheme, widgetBgColor: Color? = null): WidgetPalette {
