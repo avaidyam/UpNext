@@ -489,6 +489,7 @@ fun DayBlockRemoteWidgetContent(
             timelineWidthDp = timelineWidthDp,
             gridWidthDp = gridWidthDp,
             hourHeightDp = hourHeightDp,
+            hideHeaderCreateButton = isWearEdgeButtons,
           )
         }
         if (isWearEdgeButtons) {
@@ -704,6 +705,7 @@ private fun RemoteSingleDayTimelineSection(
   timelineWidthDp: Float,
   gridWidthDp: Float,
   hourHeightDp: Float,
+  hideHeaderCreateButton: Boolean = false,
 ) {
   val hourCount = (colSpec.windowEndHour - colSpec.windowStartHour).coerceAtLeast(2)
   val timelineHeightDp = hourCount * hourHeightDp
@@ -726,7 +728,7 @@ private fun RemoteSingleDayTimelineSection(
         monthLabel = colSpec.monthHeaderLabel,
         monthYear = colSpec.monthHeaderYear,
         dayStartMillis = colSpec.dayStartMillis,
-        showCreateEventButton = colSpec.showCreateEventButton,
+        showCreateEventButton = !hideHeaderCreateButton && colSpec.showCreateEventButton,
         monthHeaderRequestCode = dayBaseRequestCode + 900,
         createEventRequestCode = widgetRequestOffset + 9000,
         palette = palette,

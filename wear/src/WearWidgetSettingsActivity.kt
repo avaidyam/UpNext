@@ -417,21 +417,6 @@ fun WearWidgetSettingsScreen(onDone: () -> Unit) {
           )
         }
 
-        item(key = "opt_continuous_scroll", contentType = "switch") {
-          WearConfigSwitch(
-            label = "Continuous Scroll",
-            description = "Stack days vertically",
-            checkedProvider = { state.config.continuousScroll },
-            onCheckedChange = { continuous -> updateConfig { it.copy(continuousScroll = continuous) } },
-            transformation = rememberSurfaceTransformation(transformationSpec),
-            modifier =
-              Modifier.fillMaxWidth()
-                .transformedHeight(this, transformationSpec)
-                .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
-                .testTag("continuous_scroll_switch"),
-          )
-        }
-
         item(key = "opt_compact_header", contentType = "switch") {
           WearConfigSwitch(
             label = "Compact Date Header",
