@@ -286,9 +286,17 @@ private fun buildWidgetActivityPendingIntent(
       .toBundle(),
   )
 
+private fun RemoteModifier.clickableOrNone(action: RemoteAction?): RemoteModifier =
+  if (action != null) clickable(action) else this
+
 @Composable
-private fun pendingActivityAction(requestCode: Int, buildIntent: (Context) -> Intent): RemoteAction =
-  rememberPendingIntentAction { ctx -> buildWidgetActivityPendingIntent(ctx, requestCode, buildIntent(ctx)) }
+private fun pendingActivityAction(requestCode: Int, buildIntent: (Context) -> Intent): RemoteAction? {
+  val ctx = LocalContext.current
+  val pi =
+    runCatching { buildWidgetActivityPendingIntent(ctx, requestCode, buildIntent(ctx)) }.getOrNull()
+      ?: return null
+  return rememberPendingIntentAction { pi }
+}
 
 data class CapturedRemoteDayWidget(
   val capturedDocument: RemoteCapturedDocument,
@@ -412,7 +420,7 @@ fun DayBlockRemoteWidgetContent(
             .padding(12.rdp, 6.rdp)
             .clip(RemoteRoundedCornerShape(12.rdp))
             .background(palette.secondaryContainer.rc)
-            .clickable(openConfigAction)
+            .clickableOrNone(openConfigAction)
             .padding(12.rdp, 10.rdp),
         contentAlignment = RemoteAlignment.Center,
       ) {
@@ -495,7 +503,7 @@ private fun RemoteMonthHeaderRow(
     RemoteRow(
       modifier =
         RemoteModifier.clip(RemoteRoundedCornerShape(8.rdp))
-          .clickable(openMonthHeaderAction)
+          .clickableOrNone(openMonthHeaderAction)
           .padding(4.rdp, 2.rdp),
       horizontalArrangement = RemoteArrangement.spacedBy(5.rdp),
       verticalAlignment = RemoteAlignment.CenterVertically,
@@ -531,7 +539,7 @@ private fun RemoteMonthHeaderRow(
             .height(28.rdp)
             .clip(RemoteRoundedCornerShape(14.rdp))
             .background(palette.primary.rc)
-            .clickable(createEventAction),
+            .clickableOrNone(createEventAction),
         contentAlignment = RemoteAlignment.Center,
       ) {
         val barMod = RemoteModifier.clip(RemoteRoundedCornerShape(1.rdp)).background(palette.onPrimary.rc)
@@ -683,7 +691,7 @@ private fun RemoteSingleDayTimelineSection(
           modifier =
             RemoteModifier.width((if (showWeekNumber) gridWidthDp else timelineWidthDp).rdp)
               .clip(RemoteRoundedCornerShape(8.rdp))
-              .clickable(openCalendarDayAction)
+              .clickableOrNone(openCalendarDayAction)
               .padding(if (showWeekNumber) 2.rdp else 8.rdp, 4.rdp),
           contentAlignment = RemoteAlignment.CenterStart,
         ) {
@@ -704,7 +712,7 @@ private fun RemoteSingleDayTimelineSection(
       ) {
         if (compactDateHeader) {
           RemoteBox(
-            modifier = RemoteModifier.width(gutterWidthDp.rdp).clip(RemoteRoundedCornerShape(8.rdp)).clickable(openCalendarDayAction),
+            modifier = RemoteModifier.width(gutterWidthDp.rdp).clip(RemoteRoundedCornerShape(8.rdp)).clickableOrNone(openCalendarDayAction),
             contentAlignment = RemoteAlignment.TopCenter,
           ) {
             RemoteDayGutterDateBadge(colSpec, palette)
@@ -750,7 +758,7 @@ private fun RemoteSingleDayTimelineSection(
               RemoteModifier.offset(0.rdp, lineY.rdp)
                 .width(gutterWidthDp.rdp)
                 .clip(RemoteRoundedCornerShape(8.rdp))
-                .clickable(openCalendarDayAction),
+                .clickableOrNone(openCalendarDayAction),
             contentAlignment = RemoteAlignment.TopCenter,
           ) {
             RemoteDayGutterDateBadge(colSpec, palette)
@@ -875,7 +883,7 @@ private fun RemoteMultiDayColumnsContent(
               RemoteModifier.width(colWidthDp.rdp)
                 .padding(0.rdp, 0.rdp, colGapDp.rdp, 0.rdp)
                 .clip(RemoteRoundedCornerShape(8.rdp))
-                .clickable(openDayAction)
+                .clickableOrNone(openDayAction)
                 .padding(2.rdp, 4.rdp),
             contentAlignment = if (compactDateHeader) RemoteAlignment.Center else RemoteAlignment.CenterStart,
           ) {
@@ -1122,7 +1130,7 @@ private fun RemoteAllDayEventCard(
         .clip(shape)
         .background(colors.bg.rc)
         .let { if (isOutlined) it.border(EVENT_BORDER_WIDTH_DP.rdp, colors.border.rc, shape) else it }
-        .clickable(openAllDayAction)
+        .clickableOrNone(openAllDayAction)
         .padding(6.rdp, 2.5f.rdp),
     contentAlignment = RemoteAlignment.TopStart,
   ) {
@@ -1169,7 +1177,7 @@ private fun RemoteTimedEventBlock(
           .clip(shape)
           .background(colors.bg.rc)
           .border(EVENT_BORDER_WIDTH_DP.rdp, colors.border.rc, shape)
-          .clickable(openEventAction),
+          .clickableOrNone(openEventAction),
       contentAlignment = RemoteAlignment.CenterStart,
     ) {
       // FIXME: Hidden for now because the left calendar color bar doesn't look right visually.

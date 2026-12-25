@@ -357,8 +357,8 @@ private fun samplePreviewDocument(continuousScroll: Boolean, dayCount: Int): Rem
 private fun WidgetRemotePlayerPreviewHost(continuousScroll: Boolean, dayCount: Int, widthDp: Float, heightDp: Float) {
   val context = LocalContext.current
   val scheme = androidx.compose.material3.lightColorScheme()
-  val captured =
-    remember<CapturedRemoteDayWidget?>(continuousScroll, dayCount, widthDp, heightDp) {
+  val result =
+    remember<Result<CapturedRemoteDayWidget>>(continuousScroll, dayCount, widthDp, heightDp) {
       val doc = samplePreviewDocument(continuousScroll, dayCount)
       runCatching {
         kotlinx.coroutines.runBlocking {
@@ -372,8 +372,9 @@ private fun WidgetRemotePlayerPreviewHost(continuousScroll: Boolean, dayCount: I
             emptyPromptIntent = { android.content.Intent() },
           ).getOrThrow()
         }
-      }.getOrNull()
+      }
     }
+  val captured = result.getOrNull()
   if (captured != null) {
     val coreDocument = remember(captured.capturedDocument.bytes) {
       RemoteDocument(captured.capturedDocument.bytes).document
@@ -385,6 +386,13 @@ private fun WidgetRemotePlayerPreviewHost(continuousScroll: Boolean, dayCount: I
       modifier = Modifier.fillMaxSize(),
       onAction = { _, _ -> },
       onNamedAction = { _, _, _ -> },
+    )
+  } else {
+    val err = result.exceptionOrNull()
+    WearText(
+      text = "Capture failed:\n${err?.javaClass?.simpleName}: ${err?.message}\n${err?.stackTraceToString()?.take(400)}",
+      color = Color.Red,
+      fontSize = 9.sp,
     )
   }
 }
