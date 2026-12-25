@@ -289,17 +289,6 @@ class WearMainActivity : ComponentActivity() {
             )
           }
         }
-
-        // Top edge-hugging '+' button to create a new event.
-        WearEdgeButtons(
-          scheme = scheme,
-          onCreateEvent = {
-            val _ = runCatching { context.startActivity(CalendarRepository.buildCreateEventIntent(context)) }
-          },
-          onOpenOptions = {
-            val _ = runCatching { context.startActivity(wearSettingsIntent(context)) }
-          },
-        )
       }
     }
   }
