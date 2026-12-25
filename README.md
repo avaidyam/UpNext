@@ -8,6 +8,13 @@ Material 3 Expressive calendar timeline widget for Android 16+ and WearOS 6+, bu
 
 > *Rendered headlessly via `android preview render` using `RemoteDocumentPlayer` inside `@Preview`.*
 
+## Highlights
+
+- **Zero-XML widget UI:** The entire calendar grid, headers, all-day pills, current-time indicator, and overlap layout are `@RemoteComposable` code captured via `captureSingleRemoteDocument(...)` into a binary document.
+- **Same document on Wear OS:** The Wear app plays back the exact same Remote Compose document via `RemoteDocumentPlayer` on OLED black with Wear Material 3 `EdgeButton`s.
+- **Headless `@Preview` rendering via CLI:** Works with `android preview render` using `RemoteDocumentPlayer` inside `@Preview` (with a small `clickableOrNone` guard for Layoutlib where `PendingIntent.getActivity(...)` returns `null`).
+- **Dynamic widget picker previews:** Captures the document without `PendingIntent`s instead of shipping static PNGs.
+
 ## Architecture
 
 - **`:shared`** — Calendar repository (`CalendarContract.Instances` query & parsing), overlap layout engine, Remote Compose UI (`DayBlockRemoteWidgetContent`), and color/theme system.
