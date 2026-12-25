@@ -119,12 +119,7 @@ private data class WidgetPalette(
       if (isUnacceptedInvite) {
         eventColor
       } else {
-        val bgArgb = eventColor.toArgb()
-        if (ColorUtils.calculateContrast(lightHourBox.toArgb(), bgArgb) >= ColorUtils.calculateContrast(darkHourBox.toArgb(), bgArgb)) {
-          lightHourBox
-        } else {
-          darkHourBox
-        }
+        if (eventColor.luminance() > 0.36f) darkHourBox else lightHourBox
       }
     return EventCardColors(
       bg = if (isUnacceptedInvite) hourBlock else eventColor,
