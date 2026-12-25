@@ -7,6 +7,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.SystemClock
+import android.view.MotionEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -44,7 +46,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -206,9 +213,33 @@ class WearMainActivity : ComponentActivity() {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
       }
 
+      val view = LocalView.current
+      val rotaryFocusRequester = remember { FocusRequester() }
+      LaunchedEffect(Unit) { rotaryFocusRequester.requestFocus() }
+
       Box(modifier = Modifier.fillMaxSize().background(Color.Black).testTag("wear_tile_root")) {
         BoxWithConstraints(
-          modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
+          modifier =
+            Modifier.fillMaxSize()
+              .windowInsetsPadding(WindowInsets.safeDrawing)
+              .onRotaryScrollEvent { event ->
+                val dy = -event.verticalScrollPixels
+                val cx = view.width / 2f
+                val cy = view.height / 2f
+                val now = SystemClock.uptimeMillis()
+                val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, cx, cy, 0)
+                val move = MotionEvent.obtain(now, now + 1, MotionEvent.ACTION_MOVE, cx, cy + dy, 0)
+                val up = MotionEvent.obtain(now, now + 2, MotionEvent.ACTION_UP, cx, cy + dy, 0)
+                view.dispatchTouchEvent(down)
+                view.dispatchTouchEvent(move)
+                view.dispatchTouchEvent(up)
+                down.recycle()
+                move.recycle()
+                up.recycle()
+                true
+              }
+              .focusRequester(rotaryFocusRequester)
+              .focusable(),
         ) {
           val widthDp = maxWidth.value
           val heightDp = maxHeight.value
