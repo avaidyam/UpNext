@@ -308,7 +308,12 @@ private fun androidx.compose.foundation.layout.BoxScope.WearEdgeButtons(
 @androidx.compose.runtime.Composable
 private fun WearMainChromePreview() {
   val darkScheme = androidx.compose.material3.darkColorScheme()
-  Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+  Box(
+    modifier =
+      Modifier.fillMaxSize()
+        .clip(androidx.compose.foundation.shape.CircleShape)
+        .background(Color.Black),
+  ) {
     WidgetRemotePlayerPreviewHost(
       continuousScroll = true,
       dayCount = 1,
