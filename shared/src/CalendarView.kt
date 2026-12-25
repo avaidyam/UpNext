@@ -102,6 +102,7 @@ private data class WidgetPalette(
   val onSurfaceVariant: Color,
   val divider: Color,
   val isLightTheme: Boolean,
+  val allowMultilineEvents: Boolean = false,
 ) {
   fun resolveEventColor(rawArgb: Int?): Color =
     rawArgb?.takeIf { it != 0 }?.let { mapExpressiveEventColor(it, isLightTheme) } ?: primary
@@ -213,7 +214,12 @@ private fun mapExpressiveEventColor(rawArgb: Int, isLightTheme: Boolean): Color 
   return if (isLightTheme) baseColor else baseColor.toDarkEventColor()
 }
 
-private fun resolveWidgetPalette(context: Context, scheme: ColorScheme, widgetBgColor: Color? = null): WidgetPalette {
+private fun resolveWidgetPalette(
+  context: Context,
+  scheme: ColorScheme,
+  widgetBgColor: Color? = null,
+  allowMultilineEvents: Boolean = false,
+): WidgetPalette {
   val isLightTheme = scheme.surface.luminance() > 0.5f
   return WidgetPalette(
     widgetBg = (widgetBgColor ?: if (isLightTheme) scheme.surfaceContainer else scheme.surfaceContainerHighest).opaque(),
@@ -228,6 +234,7 @@ private fun resolveWidgetPalette(context: Context, scheme: ColorScheme, widgetBg
     onSurfaceVariant = scheme.onSurfaceVariant.opaque(),
     divider = scheme.outlineVariant.opaque(),
     isLightTheme = isLightTheme,
+    allowMultilineEvents = allowMultilineEvents,
   )
 }
 
@@ -391,7 +398,7 @@ fun DayBlockRemoteWidgetContent(
   val hourHeightDp = document.hourHeightDp.coerceIn(MIN_HOUR_HEIGHT_DP, MAX_HOUR_HEIGHT_DP)
   val validWidgetId = CalendarRepository.isValidWidgetId(appWidgetId)
   val widgetRequestOffset = if (validWidgetId) (appWidgetId and 0x3FFF) * 100_000 else 0
-  val palette = resolveWidgetPalette(LocalContext.current, scheme, widgetBgColor)
+  val palette = resolveWidgetPalette(LocalContext.current, scheme, widgetBgColor, document.allowMultilineEvents)
 
   val visibleDays = document.days
   val showEmptyPrompt =
@@ -1139,7 +1146,7 @@ private fun RemoteAllDayEventCard(
       horizontalArrangement = RemoteArrangement.SpaceBetween,
       verticalAlignment = RemoteAlignment.Top,
     ) {
-      RemoteEventTitle(allDay.title, colors.fg, isDeclined, RemoteModifier.weight(1f.rf))
+      RemoteEventTitle(allDay.title, colors.fg, isDeclined, RemoteModifier.weight(1f.rf), palette.allowMultilineEvents)
       RemoteEventRightIconsColumn(allDay.isRepeating, isOutlined, cardHeightDp, colors.fg)
     }
   }
@@ -1200,7 +1207,7 @@ private fun RemoteTimedEventBlock(
           verticalArrangement = RemoteArrangement.spacedBy(1.rdp),
           horizontalAlignment = RemoteAlignment.Start,
         ) {
-          RemoteEventTitle(ev.title, colors.fg, isDeclined, RemoteModifier.fillMaxWidth())
+          RemoteEventTitle(ev.title, colors.fg, isDeclined, RemoteModifier.fillMaxWidth(), palette.allowMultilineEvents)
 
           val cleanLocation = ev.location.trim()
           val showLocation = cleanLocation.isNotEmpty() && geo.heightDp >= 35f
@@ -1208,8 +1215,8 @@ private fun RemoteTimedEventBlock(
             (cleanLocation.isEmpty() && geo.heightDp >= 35f) ||
               (cleanLocation.isNotEmpty() && geo.heightDp >= 48f)
 
-          if (showLocation) RemoteEventSubtitleRow(MaterialLocationPinRemoteIcon, cleanLocation, colors.fg)
-          if (showTimeSubtitle) RemoteEventSubtitleRow(MaterialClockRemoteIcon, ev.formattedTimeRange(), colors.fg)
+          if (showLocation) RemoteEventSubtitleRow(MaterialLocationPinRemoteIcon, cleanLocation, colors.fg, palette.allowMultilineEvents)
+          if (showTimeSubtitle) RemoteEventSubtitleRow(MaterialClockRemoteIcon, ev.formattedTimeRange(), colors.fg, palette.allowMultilineEvents)
         }
 
         RemoteEventRightIconsColumn(ev.isRepeating, isOutlined, geo.heightDp, colors.fg)
@@ -1220,7 +1227,13 @@ private fun RemoteTimedEventBlock(
 
 @RemoteComposable
 @Composable
-private fun RemoteEventTitle(title: String, tint: Color, isDeclined: Boolean, modifier: RemoteModifier) {
+private fun RemoteEventTitle(
+  title: String,
+  tint: Color,
+  isDeclined: Boolean,
+  modifier: RemoteModifier,
+  allowMultiline: Boolean = false,
+) {
   RemoteText(
     text = title.rs,
     modifier = modifier,
@@ -1229,14 +1242,19 @@ private fun RemoteEventTitle(title: String, tint: Color, isDeclined: Boolean, mo
     fontWeight = RemoteFontWeight.Bold,
     fontFamily = GoogleSansRemoteFontFamily,
     style = if (isDeclined) DeclinedTitleStyle else NormalTitleStyle,
-    maxLines = 1,
-    overflow = RemoteTextOverflow.Ellipsis,
+    maxLines = if (allowMultiline) Int.MAX_VALUE else 1,
+    overflow = RemoteTextOverflow.Clip,
   )
 }
 
 @RemoteComposable
 @Composable
-private fun RemoteEventSubtitleRow(icon: RemoteImageVector, text: String, tint: Color) {
+private fun RemoteEventSubtitleRow(
+  icon: RemoteImageVector,
+  text: String,
+  tint: Color,
+  allowMultiline: Boolean = false,
+) {
   RemoteRow(
     modifier = RemoteModifier.fillMaxWidth(),
     horizontalArrangement = RemoteArrangement.spacedBy(3.rdp),
@@ -1250,8 +1268,8 @@ private fun RemoteEventSubtitleRow(icon: RemoteImageVector, text: String, tint: 
       fontSize = 11.5f.rsp,
       fontWeight = RemoteFontWeight.Medium,
       fontFamily = GoogleSansRemoteFontFamily,
-      maxLines = 1,
-      overflow = RemoteTextOverflow.Ellipsis,
+      maxLines = if (allowMultiline) Int.MAX_VALUE else 1,
+      overflow = RemoteTextOverflow.Clip,
     )
   }
 }

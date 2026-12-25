@@ -65,6 +65,7 @@ data class WidgetConfig(
   val hideMonthHeader: Boolean = false,
   val showFull24Hours: Boolean = false,
   val startAtCurrentTime: Boolean = false,
+  val allowMultilineEvents: Boolean = false,
   val hourHeightDp: Float = DEFAULT_HOUR_HEIGHT_DP,
 ) {
   fun normalized(): WidgetConfig =
@@ -184,6 +185,7 @@ data class RemoteDayViewDocument(
   val continuousScroll: Boolean = true,
   val showWeekNumber: Boolean = false,
   val pinAllDayEvents: Boolean = true,
+  val allowMultilineEvents: Boolean = false,
   val hourHeightDp: Float = DEFAULT_HOUR_HEIGHT_DP,
 )
 
@@ -1150,6 +1152,7 @@ object CalendarRepository {
       continuousScroll = cfg.continuousScroll,
       showWeekNumber = !(cfg.continuousScroll && effectiveCompact) && cfg.showWeekNumber,
       pinAllDayEvents = if (cfg.continuousScroll) true else cfg.pinAllDayEvents,
+      allowMultilineEvents = cfg.allowMultilineEvents,
       hourHeightDp = cfg.hourHeightDp,
     )
   }

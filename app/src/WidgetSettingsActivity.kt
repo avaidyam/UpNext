@@ -492,6 +492,15 @@ fun DisplayOptionsCard(
       )
 
       OptionSwitchRow(
+        title = "Multi-line Event Text",
+        description = "Wrap overflowing event text onto multiple lines; when off, text clips without ellipses.",
+        checked = config.allowMultilineEvents,
+        onCheckedChange = { allow -> onUpdateConfig { it.copy(allowMultilineEvents = allow) } },
+        rowTestTag = "allow_multiline_events_row",
+        switchTestTag = "allow_multiline_events_switch",
+      )
+
+      OptionSwitchRow(
         title = "Hide Month Header",
         description = "Omit the month title and add-event button at the top.",
         checked = config.hideMonthHeader,

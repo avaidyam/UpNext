@@ -466,6 +466,21 @@ fun WearWidgetSettingsScreen(onDone: () -> Unit) {
           )
         }
 
+        item(key = "opt_multiline_events", contentType = "switch") {
+          WearConfigSwitch(
+            label = "Multi-line Event Text",
+            description = "Wrap overflowing event text",
+            checkedProvider = { state.config.allowMultilineEvents },
+            onCheckedChange = { allow -> updateConfig { it.copy(allowMultilineEvents = allow) } },
+            transformation = rememberSurfaceTransformation(transformationSpec),
+            modifier =
+              Modifier.fillMaxWidth()
+                .transformedHeight(this, transformationSpec)
+                .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
+                .testTag("allow_multiline_events_switch"),
+          )
+        }
+
         item(key = "opt_hide_month", contentType = "switch") {
           WearConfigSwitch(
             label = "Hide Month Header",
