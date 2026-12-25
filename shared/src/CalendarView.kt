@@ -1130,15 +1130,16 @@ private fun RemoteTimedEventBlock(
           .clickable(openEventAction),
       contentAlignment = RemoteAlignment.CenterStart,
     ) {
-      RemoteBox(
-        modifier =
-          RemoteModifier
-            .padding(2.rdp, 0.rdp, 0.rdp, 0.rdp)
-            .width(4.rdp)
-            .height((geo.heightDp - 8f).coerceAtLeast(8f).rdp)
-            .clip(RemoteRoundedCornerShape(999.rdp))
-            .background(calBarColor.rc),
-      )
+      // FIXME: Hidden for now because the left calendar color bar doesn't look right visually.
+      // RemoteBox(
+      //   modifier =
+      //     RemoteModifier
+      //       .padding(2.rdp, 0.rdp, 0.rdp, 0.rdp)
+      //       .width(4.rdp)
+      //       .height((geo.heightDp - 8f).coerceAtLeast(8f).rdp)
+      //       .clip(RemoteRoundedCornerShape(999.rdp))
+      //       .background(calBarColor.rc),
+      // )
       RemoteRow(
         modifier = RemoteModifier.fillMaxSize().padding(6.rdp, 2.5f.rdp),
         horizontalArrangement = RemoteArrangement.SpaceBetween,
