@@ -397,10 +397,10 @@ private fun WidgetRemotePlayerPreviewHost(continuousScroll: Boolean, dayCount: I
   }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(name = "Continuous Scroll 1x3", widthDp = 110, heightDp = 330, showBackground = true)
+@androidx.compose.ui.tooling.preview.Preview(name = "Continuous Scroll 2x3", widthDp = 220, heightDp = 330, showBackground = true)
 @androidx.compose.runtime.Composable
-private fun WidgetContinuousScroll1x3Preview() {
-  WidgetRemotePlayerPreviewHost(continuousScroll = true, dayCount = 1, widthDp = 110f, heightDp = 330f)
+private fun WidgetContinuousScroll2x3Preview() {
+  WidgetRemotePlayerPreviewHost(continuousScroll = true, dayCount = 1, widthDp = 220f, heightDp = 330f)
 }
 
 @androidx.compose.ui.tooling.preview.Preview(name = "Multi Day 4x4", widthDp = 420, heightDp = 420, showBackground = true)
