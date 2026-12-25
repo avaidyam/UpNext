@@ -95,6 +95,7 @@ data class CalendarEvent(
   val startHour: Float,
   val endHour: Float,
   val rawCalendarColor: Int? = null,
+  val calendarColor: Int? = null,
   val isAllDay: Boolean = false,
   val location: String = "",
   val beginMillis: Long = 0L,
@@ -703,10 +704,11 @@ object CalendarRepository {
       val beginMs = cursor.optLongOrDefault(beginCol, rangeStartMillis)
       val endMs = max(cursor.optLongOrDefault(endCol, beginMs + 3600_000L), beginMs + 15 * 60_000L)
       val isAllDay = cursor.optIntOrNull(allDayCol) == 1
+      val calColor = cursor.optIntOrNull(calColorCol)?.takeIf { it != 0 }
       val rawColor =
         cursor.optIntOrNull(evColorCol)?.takeIf { it != 0 }
           ?: cursor.optIntOrNull(colorCol)?.takeIf { it != 0 }
-          ?: cursor.optIntOrNull(calColorCol)?.takeIf { it != 0 }
+          ?: calColor
       val location = cursor.optNonEmpty(locCol).orEmpty()
       val isRepeating =
         cursor.optNonEmpty(rruleCol) != null ||
@@ -750,6 +752,7 @@ object CalendarRepository {
                 startHour = 0f,
                 endHour = 24f,
                 rawCalendarColor = rawColor,
+                calendarColor = calColor,
                 isAllDay = true,
                 location = location,
                 beginMillis = beginMs,
@@ -785,6 +788,7 @@ object CalendarRepository {
               startHour = sHour,
               endHour = eHour,
               rawCalendarColor = rawColor,
+              calendarColor = calColor,
               isAllDay = false,
               location = location,
               beginMillis = beginMs,

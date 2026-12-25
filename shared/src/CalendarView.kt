@@ -101,9 +101,20 @@ private data class WidgetPalette(
   val onSurface: Color,
   val onSurfaceVariant: Color,
   val divider: Color,
+  val isLightTheme: Boolean,
 ) {
+  fun resolveEventColor(rawArgb: Int?): Color =
+    rawArgb?.takeIf { it != 0 }?.let { mapExpressiveEventColor(it, isLightTheme) } ?: primary
+
+  fun calendarBarColor(rawEventColor: Int?, rawCalendarColor: Int?): Color? {
+    val calArgb = rawCalendarColor?.takeIf { it != 0 } ?: return null
+    val calColor = mapExpressiveEventColor(calArgb, isLightTheme)
+    val eventColor = resolveEventColor(rawEventColor)
+    return calColor.takeIf { it != eventColor }
+  }
+
   fun cardColors(rawCalendarColor: Int?, isUnacceptedInvite: Boolean): EventCardColors {
-    val eventColor = rawCalendarColor?.takeIf { it != 0 }?.let { Color(it).opaque() } ?: primary
+    val eventColor = resolveEventColor(rawCalendarColor)
     val fg =
       if (isUnacceptedInvite) {
         eventColor
@@ -123,6 +134,30 @@ private data class WidgetPalette(
   }
 }
 
+// Maps Google Calendar's legacy DB RGB hex codes to Material 3 Expressive-compatible
+// light/dark tonal shades so events look soft and cohesive instead of harsh raw RGB.
+private val EXPRESSIVE_EVENT_COLORS: Map<Int, Pair<Int, Int>> =
+  mapOf(
+    0xD50000 to (0xE46962 to 0xB3261E), // Tomato
+    0xE67C73 to (0xEB958E to 0xC46860), // Flamingo
+    0xF4511E to (0xF28B6B to 0xD95930), // Tangerine
+    0xF6BF26 to (0xF2CF66 to 0xD4A82C), // Banana
+    0x33B679 to (0x67BE96 to 0x3D996C), // Sage
+    0x0B8043 to (0x53A675 to 0x2B7A4B), // Basil
+    0x039BE5 to (0x64B5E6 to 0x2B88C7), // Peacock
+    0x3F51B5 to (0x8D97D6 to 0x5C67B5), // Blueberry
+    0x7986CB to (0xA3AADB to 0x707AB5), // Lavender
+    0x8E24AA to (0xB368C4 to 0x8E43A1), // Grape
+    0x616161 to (0x909296 to 0x6E7075), // Graphite
+  )
+
+private fun mapExpressiveEventColor(rawArgb: Int, isLightTheme: Boolean): Color {
+  val rgb = rawArgb and 0x00FFFFFF
+  val pair = EXPRESSIVE_EVENT_COLORS[rgb] ?: return Color(rawArgb).opaque()
+  val mappedRgb = if (isLightTheme) pair.first else pair.second
+  return Color(0xFF000000.toInt() or mappedRgb)
+}
+
 private fun resolveWidgetPalette(context: Context, scheme: ColorScheme, widgetBgColor: Color? = null): WidgetPalette {
   val isLightTheme = scheme.surface.luminance() > 0.5f
   return WidgetPalette(
@@ -137,6 +172,7 @@ private fun resolveWidgetPalette(context: Context, scheme: ColorScheme, widgetBg
     onSurface = scheme.onSurface.opaque(),
     onSurfaceVariant = scheme.onSurfaceVariant.opaque(),
     divider = scheme.outlineVariant.opaque(),
+    isLightTheme = isLightTheme,
   )
 }
 
@@ -1058,6 +1094,7 @@ private fun RemoteTimedEventBlock(
   val isOutlined = ev.inviteStatus != InviteStatus.ACCEPTED
   val isDeclined = ev.inviteStatus == InviteStatus.DECLINED
   val colors = palette.cardColors(ev.rawCalendarColor, isOutlined)
+  val calBarColor = palette.calendarBarColor(ev.rawCalendarColor, ev.calendarColor)
   val shape = RemoteRoundedCornerShape(8.rdp)
   val openEventAction =
     pendingActivityAction(requestCode) {
@@ -1078,7 +1115,7 @@ private fun RemoteTimedEventBlock(
           .background(colors.bg.rc)
           .border(EVENT_BORDER_WIDTH_DP.rdp, colors.border.rc, shape)
           .clickable(openEventAction)
-          .padding(6.rdp, 2.5f.rdp),
+          .padding(if (calBarColor != null) 4.rdp else 6.rdp, 2.5f.rdp, 6.rdp, 2.5f.rdp),
       contentAlignment = RemoteAlignment.TopStart,
     ) {
       RemoteRow(
@@ -1086,6 +1123,17 @@ private fun RemoteTimedEventBlock(
         horizontalArrangement = RemoteArrangement.SpaceBetween,
         verticalAlignment = RemoteAlignment.Top,
       ) {
+        if (calBarColor != null) {
+          RemoteBox(
+            modifier =
+              RemoteModifier
+                .width(4.rdp)
+                .height((geo.heightDp - 8f).coerceAtLeast(8f).rdp)
+                .clip(RemoteRoundedCornerShape(999.rdp))
+                .background(calBarColor.rc),
+          )
+          RemoteBox(modifier = RemoteModifier.width(5.rdp))
+        }
         RemoteColumn(
           modifier = RemoteModifier.weight(1f.rf),
           verticalArrangement = RemoteArrangement.spacedBy(1.rdp),
