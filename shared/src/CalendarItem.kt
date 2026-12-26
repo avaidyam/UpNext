@@ -85,6 +85,7 @@ data class SystemCalendarInfo(
   val accountType: String = "",
   val syncEvents: Boolean = true,
   val isWearSynced: Boolean = false,
+  val isPrimary: Boolean = false,
 )
 
 enum class InviteStatus { ACCEPTED, TENTATIVE, DECLINED }
@@ -419,6 +420,7 @@ object CalendarRepository {
         CalendarContract.Calendars.ACCOUNT_TYPE,
         CalendarContract.Calendars.CALENDAR_COLOR,
         CalendarContract.Calendars.SYNC_EVENTS,
+        CalendarContract.Calendars.IS_PRIMARY,
       )
     val _ = runCatching {
       context.contentResolver
@@ -436,6 +438,7 @@ object CalendarRepository {
           val accTypeCol = cursor.getColumnIndex(CalendarContract.Calendars.ACCOUNT_TYPE)
           val colorCol = cursor.getColumnIndex(CalendarContract.Calendars.CALENDAR_COLOR)
           val syncCol = cursor.getColumnIndex(CalendarContract.Calendars.SYNC_EVENTS)
+          val primaryCol = cursor.getColumnIndex(CalendarContract.Calendars.IS_PRIMARY)
 
           while (cursor.moveToNext()) {
             val id = cursor.optLongOrNull(idCol) ?: continue
@@ -448,6 +451,7 @@ object CalendarRepository {
                 accountType = cursor.optNonEmpty(accTypeCol).orEmpty(),
                 syncEvents = (cursor.optIntOrNull(syncCol) ?: 1) != 0,
                 isWearSynced = false,
+                isPrimary = (cursor.optIntOrNull(primaryCol) ?: 0) != 0,
               )
             )
           }
@@ -855,8 +859,8 @@ object CalendarRepository {
         CalendarContract.Instances.OWNER_ACCOUNT,
       )
 
-    val calendarAccountById =
-      (availableCalendars ?: queryAvailableSystemCalendars(context)).associate { it.id to it.accountName }
+    val allAvailableCalendars = availableCalendars ?: queryAvailableSystemCalendars(context)
+    val calendarAccountById = allAvailableCalendars.associate { it.id to it.accountName }
     val includeBirthdays = BIRTHDAYS_CALENDAR_ID in selectedCalendarIds
     val standardSelectedIds = selectedCalendarIds.filter { !isWearCalendarId(it) && it != BIRTHDAYS_CALENDAR_ID }.toSet()
     val wearSelectedRawIds = selectedCalendarIds.filter { isWearCalendarId(it) }.map { decodeWearCalendarId(it) }.toSet()
@@ -912,8 +916,15 @@ object CalendarRepository {
 
     if (includeBirthdays) {
       val birthdayOnlyIds =
-        calendarAccountById.keys
-          .filter { !isWearCalendarId(it) && it != BIRTHDAYS_CALENDAR_ID && it !in standardSelectedIds }
+        allAvailableCalendars
+          .filter {
+            !isWearCalendarId(it.id) &&
+              it.id != BIRTHDAYS_CALENDAR_ID &&
+              it.id !in standardSelectedIds &&
+              it.isPrimary &&
+              it.accountType == "com.google"
+          }
+          .map { it.id }
           .toSet()
       if (birthdayOnlyIds.isNotEmpty()) {
         val birthdayOnlyResults = mutableListOf<CalendarEvent>()
