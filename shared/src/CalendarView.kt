@@ -1376,13 +1376,13 @@ private fun RemoteWeekNumberGutterLabel(weekNumberLabel: String, palette: Widget
   RemoteBox(
     modifier =
       RemoteModifier.clip(RemoteRoundedCornerShape(4.rdp))
-        .background(palette.hourBlock.rc)
+        .background(palette.secondaryContainer.rc)
         .padding(4.rdp, 1.5f.rdp),
     contentAlignment = RemoteAlignment.Center,
   ) {
     RemoteText(
       text = weekNumberLabel.rs,
-      color = palette.onSurfaceVariant.rc,
+      color = palette.onSecondaryContainer.rc,
       fontSize = 10.rsp,
       fontWeight = RemoteFontWeight.Medium,
       fontFamily = GoogleSansRemoteFontFamily,
