@@ -453,4 +453,52 @@ private fun WidgetMultiDay4x6Preview() {
   WidgetRemotePlayerPreviewHost(continuousScroll = false, dayCount = 4, widthDp = 420f, heightDp = 640f)
 }
 
+@androidx.compose.ui.tooling.preview.Preview(name = "Widget Showcase Grid", widthDp = 720, heightDp = 1364, showBackground = true)
+@androidx.compose.runtime.Composable
+private fun WidgetShowcaseGridPreview() {
+  val bgBrush =
+    androidx.compose.ui.graphics.Brush.linearGradient(
+      colors = listOf(Color(0xFFE8E6E1), Color(0xFFD5D7DC), Color(0xFFC9CDD4)),
+    )
+  val cardShape = RoundedCornerShape(24.dp)
+  val lightScheme = androidx.compose.material3.lightColorScheme()
+  val darkScheme = androidx.compose.material3.darkColorScheme()
+
+  Box(
+    modifier = Modifier.fillMaxSize().background(bgBrush).padding(28.dp),
+    contentAlignment = Alignment.Center,
+  ) {
+    androidx.compose.foundation.layout.Column(
+      verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(28.dp),
+    ) {
+      for (scheme in listOf(lightScheme, darkScheme)) {
+        androidx.compose.foundation.layout.Row(
+          horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(24.dp),
+          verticalAlignment = Alignment.Top,
+        ) {
+          Box(modifier = Modifier.size(220.dp, 330.dp).clip(cardShape)) {
+            WidgetRemotePlayerPreviewHost(
+              continuousScroll = true,
+              dayCount = 1,
+              widthDp = 220f,
+              heightDp = 330f,
+              scheme = scheme,
+            )
+          }
+          Box(modifier = Modifier.size(420.dp, 640.dp).clip(cardShape)) {
+            WidgetRemotePlayerPreviewHost(
+              continuousScroll = false,
+              dayCount = 4,
+              widthDp = 420f,
+              heightDp = 640f,
+              scheme = scheme,
+            )
+          }
+        }
+      }
+    }
+  }
+}
+
+
 
