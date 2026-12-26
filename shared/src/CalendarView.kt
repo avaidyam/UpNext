@@ -129,7 +129,7 @@ private data class WidgetPalette(
       if (isUnacceptedInvite) {
         eventColor
       } else {
-        if (eventColor.luminance() > 0.36f) darkHourBox else lightHourBox
+        eventColor.toTintedForeground(isDarkText = eventColor.luminance() > 0.36f)
       }
     return EventCardColors(
       bg = if (isUnacceptedInvite) hourBlock else eventColor,
@@ -214,6 +214,20 @@ private fun Color.toDarkEventColor(): Color =
       ColorUtils.colorToHSL(toArgb(), it)
       it[1] = (it[1] * 0.90f).coerceIn(0f, 1f)
       it[2] *= 1f - 0.10f * ((it[2] - 0.45f) / 0.30f).coerceIn(0f, 1f)
+    }
+    .let { Color(ColorUtils.HSLToColor(it)) }
+
+private fun Color.toTintedForeground(isDarkText: Boolean): Color =
+  FloatArray(3)
+    .also {
+      ColorUtils.colorToHSL(toArgb(), it)
+      if (isDarkText) {
+        it[1] = (it[1] * 0.85f).coerceIn(0f, 0.70f)
+        it[2] = 0.15f
+      } else {
+        it[1] = (it[1] * 0.75f).coerceIn(0f, 0.60f)
+        it[2] = 0.94f
+      }
     }
     .let { Color(ColorUtils.HSLToColor(it)) }
 
