@@ -1145,25 +1145,44 @@ private fun RemoteEventRightIconsColumn(
   isUnacceptedInvite: Boolean,
   blockHeightDp: Float,
   tint: Color,
+  bgColor: Color,
 ) {
   if (!isRepeating && !isUnacceptedInvite) return
   val compactIconStack = isRepeating && isUnacceptedInvite && blockHeightDp < 34f
   val iconSizeDp = if (compactIconStack) 9.5f else 11f
+  val badgeSizeDp = iconSizeDp + 4f
   val iconGapDp = if (compactIconStack) 1f else 2f
-  val iconTopPadDp = if (compactIconStack) 0f else 2f
-  val iconCount = (if (isRepeating) 1 else 0) + (if (isUnacceptedInvite) 1 else 0)
-  val colHeightDp = iconTopPadDp + iconCount * iconSizeDp + (iconCount - 1).coerceAtLeast(0) * iconGapDp
 
-  RemoteColumn(
-    modifier = RemoteModifier.width((iconSizeDp + 4f).rdp).height(colHeightDp.rdp).padding(4.rdp, iconTopPadDp.rdp, 0.rdp, 0.rdp),
-    verticalArrangement = RemoteArrangement.spacedBy(iconGapDp.rdp),
-    horizontalAlignment = RemoteAlignment.CenterHorizontally,
+  RemoteBox(
+    modifier = RemoteModifier.fillMaxSize().padding(0.rdp, 2.5f.rdp, 2.5f.rdp, 0.rdp),
+    contentAlignment = RemoteAlignment.TopEnd,
   ) {
-    if (isRepeating) {
-      RemoteBasicIcon(MaterialRepeatRemoteIcon, "Repeating event".rs, RemoteModifier.size(iconSizeDp.rdp), tint.rc)
-    }
-    if (isUnacceptedInvite) {
-      RemoteBasicIcon(MaterialGroupRemoteIcon, "Invited event".rs, RemoteModifier.size(iconSizeDp.rdp), tint.rc)
+    RemoteColumn(
+      verticalArrangement = RemoteArrangement.spacedBy(iconGapDp.rdp),
+      horizontalAlignment = RemoteAlignment.End,
+    ) {
+      if (isRepeating) {
+        RemoteBox(
+          modifier =
+            RemoteModifier.size(badgeSizeDp.rdp)
+              .clip(RemoteRoundedCornerShape(999.rdp))
+              .background(bgColor.rc),
+          contentAlignment = RemoteAlignment.Center,
+        ) {
+          RemoteBasicIcon(MaterialRepeatRemoteIcon, "Repeating event".rs, RemoteModifier.size(iconSizeDp.rdp), tint.rc)
+        }
+      }
+      if (isUnacceptedInvite) {
+        RemoteBox(
+          modifier =
+            RemoteModifier.size(badgeSizeDp.rdp)
+              .clip(RemoteRoundedCornerShape(999.rdp))
+              .background(bgColor.rc),
+          contentAlignment = RemoteAlignment.Center,
+        ) {
+          RemoteBasicIcon(MaterialGroupRemoteIcon, "Invited event".rs, RemoteModifier.size(iconSizeDp.rdp), tint.rc)
+        }
+      }
     }
   }
 }
@@ -1194,18 +1213,17 @@ private fun RemoteAllDayEventCard(
         .clip(shape)
         .background(colors.bg.rc)
         .let { if (isOutlined) it.border(EVENT_BORDER_WIDTH_DP.rdp, colors.border.rc, shape) else it }
-        .clickableOrNone(openAllDayAction)
-        .padding(6.rdp, 2.5f.rdp),
+        .clickableOrNone(openAllDayAction),
     contentAlignment = RemoteAlignment.TopStart,
   ) {
     RemoteRow(
-      modifier = RemoteModifier.fillMaxSize(),
-      horizontalArrangement = RemoteArrangement.SpaceBetween,
+      modifier = RemoteModifier.fillMaxSize().padding(6.rdp, 2.5f.rdp),
+      horizontalArrangement = RemoteArrangement.Start,
       verticalAlignment = RemoteAlignment.Top,
     ) {
       RemoteEventTitle(allDay.title, colors.fg, isDeclined, RemoteModifier.weight(1f.rf), palette.allowMultilineEvents)
-      RemoteEventRightIconsColumn(allDay.isRepeating, isOutlined, cardHeightDp, colors.fg)
     }
+    RemoteEventRightIconsColumn(allDay.isRepeating, isOutlined, cardHeightDp, colors.fg, colors.bg)
   }
 }
 
@@ -1254,30 +1272,24 @@ private fun RemoteTimedEventBlock(
       //       .clip(RemoteRoundedCornerShape(999.rdp))
       //       .background(calBarColor.rc),
       // )
-      RemoteRow(
+      RemoteColumn(
         modifier = RemoteModifier.fillMaxSize().padding(6.rdp, 2.5f.rdp),
-        horizontalArrangement = RemoteArrangement.SpaceBetween,
-        verticalAlignment = RemoteAlignment.Top,
+        verticalArrangement = RemoteArrangement.spacedBy(1.rdp),
+        horizontalAlignment = RemoteAlignment.Start,
       ) {
-        RemoteColumn(
-          modifier = RemoteModifier.weight(1f.rf),
-          verticalArrangement = RemoteArrangement.spacedBy(1.rdp),
-          horizontalAlignment = RemoteAlignment.Start,
-        ) {
-          RemoteEventTitle(ev.title, colors.fg, isDeclined, RemoteModifier.fillMaxWidth(), palette.allowMultilineEvents)
+        RemoteEventTitle(ev.title, colors.fg, isDeclined, RemoteModifier.fillMaxWidth(), palette.allowMultilineEvents)
 
-          val cleanLocation = ev.location.trim()
-          val showLocation = cleanLocation.isNotEmpty() && geo.heightDp >= 35f
-          val showTimeSubtitle =
-            (cleanLocation.isEmpty() && geo.heightDp >= 35f) ||
-              (cleanLocation.isNotEmpty() && geo.heightDp >= 48f)
+        val cleanLocation = ev.location.trim()
+        val showLocation = cleanLocation.isNotEmpty() && geo.heightDp >= 35f
+        val showTimeSubtitle =
+          (cleanLocation.isEmpty() && geo.heightDp >= 35f) ||
+            (cleanLocation.isNotEmpty() && geo.heightDp >= 48f)
 
-          if (showLocation) RemoteEventSubtitleRow(MaterialLocationPinRemoteIcon, cleanLocation, colors.fg, palette.allowMultilineEvents)
-          if (showTimeSubtitle) RemoteEventSubtitleRow(MaterialClockRemoteIcon, ev.formattedTimeRange(), colors.fg, palette.allowMultilineEvents)
-        }
-
-        RemoteEventRightIconsColumn(ev.isRepeating, isOutlined, geo.heightDp, colors.fg)
+        if (showLocation) RemoteEventSubtitleRow(MaterialLocationPinRemoteIcon, cleanLocation, colors.fg, palette.allowMultilineEvents)
+        if (showTimeSubtitle) RemoteEventSubtitleRow(MaterialClockRemoteIcon, ev.formattedTimeRange(), colors.fg, palette.allowMultilineEvents)
       }
+
+      RemoteEventRightIconsColumn(ev.isRepeating, isOutlined, geo.heightDp, colors.fg, colors.bg)
     }
   }
 }
