@@ -246,10 +246,7 @@ private fun resolveWidgetPalette(
   val isLightTheme = scheme.surface.luminance() > 0.5f
   return WidgetPalette(
     widgetBg = (widgetBgColor ?: if (isLightTheme) scheme.surfaceContainerHigh else scheme.surfaceContainerHighest).opaque(),
-    hourBlock =
-      (if (isLightTheme) Color(ColorUtils.blendARGB(scheme.surfaceContainerLow.toArgb(), 0xFFFFFFFF.toInt(), 0.55f))
-      else scheme.surfaceContainer)
-        .opaque(),
+    hourBlock = (if (isLightTheme) scheme.surfaceBright else scheme.surfaceContainer).opaque(),
     lightHourBox = dynamicLightColorScheme(context).surfaceContainer.opaque(),
     darkHourBox = dynamicDarkColorScheme(context).surfaceContainer.opaque(),
     primary = scheme.primary.opaque(),
