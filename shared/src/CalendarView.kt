@@ -245,108 +245,92 @@ private fun mapExpressiveEventColor(rawArgb: Int, isLightTheme: Boolean): Color 
   return if (isLightTheme) baseColor else baseColor.toDarkEventColor()
 }
 
-private fun themedColor(
-  lightResId: Int,
-  darkResId: Int,
-  defaultLight: Color,
-  defaultDark: Color,
-): RemoteColor =
-  RemoteColor.createThemedRemoteColor(
-    lightColorRes = lightResId,
-    darkColorRes = darkResId,
-    lightFallback = defaultLight.opaque(),
-    darkFallback = defaultDark.opaque(),
-  )
-
 private fun resolveWidgetPalette(
   context: Context,
   scheme: ColorScheme,
-  widgetBgColor: Color? = null,
   allowMultilineEvents: Boolean = false,
 ): WidgetPalette {
-  val isLightTheme = scheme.surface.luminance() > 0.5f
-  val light = if (isLightTheme) scheme else dynamicLightColorScheme(context)
-  val dark = if (!isLightTheme) scheme else dynamicDarkColorScheme(context)
+  val light = dynamicLightColorScheme(context)
+  val dark = dynamicDarkColorScheme(context)
   return WidgetPalette(
     widgetBg =
-      widgetBgColor?.opaque()?.rc
-        ?: themedColor(
-          android.R.color.system_surface_container_light,
-          android.R.color.system_surface_container_highest_dark,
-          light.surfaceContainer,
-          dark.surfaceContainerHighest,
-        ),
+      RemoteColor.createThemedRemoteColor(
+        lightColorRes = android.R.color.system_surface_container_light,
+        darkColorRes = android.R.color.system_surface_container_dark,
+        lightFallback = light.surfaceContainer.opaque(),
+        darkFallback = dark.surfaceContainer.opaque(),
+      ),
     hourBlock =
-      themedColor(
-        android.R.color.system_surface_bright_light,
-        android.R.color.system_surface_container_dark,
-        light.surfaceBright,
-        dark.surfaceContainer,
+      RemoteColor.createThemedRemoteColor(
+        lightColorRes = android.R.color.system_surface_bright_light,
+        darkColorRes = android.R.color.system_surface_bright_dark,
+        lightFallback = light.surfaceBright.opaque(),
+        darkFallback = dark.surfaceBright.opaque(),
       ),
     primary =
-      themedColor(
-        android.R.color.system_primary_light,
-        android.R.color.system_primary_dark,
-        light.primary,
-        dark.primary,
+      RemoteColor.createThemedRemoteColor(
+        lightColorRes = android.R.color.system_primary_light,
+        darkColorRes = android.R.color.system_primary_dark,
+        lightFallback = light.primary.opaque(),
+        darkFallback = dark.primary.opaque(),
       ),
     onPrimary =
-      themedColor(
-        android.R.color.system_on_primary_light,
-        android.R.color.system_on_primary_dark,
-        light.onPrimary,
-        dark.onPrimary,
+      RemoteColor.createThemedRemoteColor(
+        lightColorRes = android.R.color.system_on_primary_light,
+        darkColorRes = android.R.color.system_on_primary_dark,
+        lightFallback = light.onPrimary.opaque(),
+        darkFallback = dark.onPrimary.opaque(),
       ),
     secondaryContainer =
-      themedColor(
-        android.R.color.system_secondary_container_light,
-        android.R.color.system_secondary_container_dark,
-        light.secondaryContainer,
-        dark.secondaryContainer,
+      RemoteColor.createThemedRemoteColor(
+        lightColorRes = android.R.color.system_secondary_container_light,
+        darkColorRes = android.R.color.system_secondary_container_dark,
+        lightFallback = light.secondaryContainer.opaque(),
+        darkFallback = dark.secondaryContainer.opaque(),
       ),
     onSecondaryContainer =
-      themedColor(
-        android.R.color.system_on_secondary_container_light,
-        android.R.color.system_on_secondary_container_dark,
-        light.onSecondaryContainer,
-        dark.onSecondaryContainer,
+      RemoteColor.createThemedRemoteColor(
+        lightColorRes = android.R.color.system_on_secondary_container_light,
+        darkColorRes = android.R.color.system_on_secondary_container_dark,
+        lightFallback = light.onSecondaryContainer.opaque(),
+        darkFallback = dark.onSecondaryContainer.opaque(),
       ),
     tertiaryContainer =
-      themedColor(
-        android.R.color.system_tertiary_container_light,
-        android.R.color.system_tertiary_container_dark,
-        light.tertiaryContainer,
-        dark.tertiaryContainer,
+      RemoteColor.createThemedRemoteColor(
+        lightColorRes = android.R.color.system_tertiary_container_light,
+        darkColorRes = android.R.color.system_tertiary_container_dark,
+        lightFallback = light.tertiaryContainer.opaque(),
+        darkFallback = dark.tertiaryContainer.opaque(),
       ),
     onTertiaryContainer =
-      themedColor(
-        android.R.color.system_on_tertiary_container_light,
-        android.R.color.system_on_tertiary_container_dark,
-        light.onTertiaryContainer,
-        dark.onTertiaryContainer,
+      RemoteColor.createThemedRemoteColor(
+        lightColorRes = android.R.color.system_on_tertiary_container_light,
+        darkColorRes = android.R.color.system_on_tertiary_container_dark,
+        lightFallback = light.onTertiaryContainer.opaque(),
+        darkFallback = dark.onTertiaryContainer.opaque(),
       ),
     onSurface =
-      themedColor(
-        android.R.color.system_on_surface_light,
-        android.R.color.system_on_surface_dark,
-        light.onSurface,
-        dark.onSurface,
+      RemoteColor.createThemedRemoteColor(
+        lightColorRes = android.R.color.system_on_surface_light,
+        darkColorRes = android.R.color.system_on_surface_dark,
+        lightFallback = light.onSurface.opaque(),
+        darkFallback = dark.onSurface.opaque(),
       ),
     onSurfaceVariant =
-      themedColor(
-        android.R.color.system_on_surface_variant_light,
-        android.R.color.system_on_surface_variant_dark,
-        light.onSurfaceVariant,
-        dark.onSurfaceVariant,
+      RemoteColor.createThemedRemoteColor(
+        lightColorRes = android.R.color.system_on_surface_variant_light,
+        darkColorRes = android.R.color.system_on_surface_variant_dark,
+        lightFallback = light.onSurfaceVariant.opaque(),
+        darkFallback = dark.onSurfaceVariant.opaque(),
       ),
     divider =
-      themedColor(
-        android.R.color.system_outline_variant_light,
-        android.R.color.system_outline_variant_dark,
-        light.outlineVariant,
-        dark.outlineVariant,
+      RemoteColor.createThemedRemoteColor(
+        lightColorRes = android.R.color.system_outline_variant_light,
+        darkColorRes = android.R.color.system_outline_variant_dark,
+        lightFallback = light.outlineVariant.opaque(),
+        darkFallback = dark.outlineVariant.opaque(),
       ),
-    isLightTheme = isLightTheme,
+    isLightTheme = scheme.surface.luminance() > 0.5f,
     allowMultilineEvents = allowMultilineEvents,
   )
 }
@@ -456,7 +440,6 @@ suspend fun captureRemoteDayWidget(
   widgetHeightDp: Float = 360f,
   appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID,
   emptyPromptIntent: ((Context) -> Intent)? = null,
-  widgetBgColor: Color? = null,
   isWearEdgeButtons: Boolean = false,
 ): Result<CapturedRemoteDayWidget> =
   runCatching {
@@ -483,7 +466,6 @@ suspend fun captureRemoteDayWidget(
           safeWidthDp,
           appWidgetId,
           emptyPromptIntent,
-          widgetBgColor,
           isWearEdgeButtons,
         )
       }
@@ -510,7 +492,6 @@ fun DayBlockRemoteWidgetContent(
   widgetWidthDp: Float = 320f,
   appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID,
   emptyPromptIntent: ((Context) -> Intent)? = null,
-  widgetBgColor: Color? = null,
   isWearEdgeButtons: Boolean = false,
 ) {
   val containerWidthDp = widgetWidthDp.takeIf { it > 100f } ?: 320f
@@ -520,12 +501,15 @@ fun DayBlockRemoteWidgetContent(
   val hourHeightDp = document.hourHeightDp.coerceIn(MIN_HOUR_HEIGHT_DP, MAX_HOUR_HEIGHT_DP)
   val validWidgetId = CalendarRepository.isValidWidgetId(appWidgetId)
   val widgetRequestOffset = if (validWidgetId) (appWidgetId and 0x3FFF) * 100_000 else 0
-  val palette = resolveWidgetPalette(LocalContext.current, scheme, widgetBgColor, document.allowMultilineEvents)
+  val palette = resolveWidgetPalette(LocalContext.current, scheme, document.allowMultilineEvents)
 
   val visibleDays = document.days
   val showEmptyPrompt =
     selectedCalendarsCount == 0 && visibleDays.all { it.placements.isEmpty() && it.allDayEvents.isEmpty() }
 
+  // FIXME: In the launcher's live wallpaper/color-picker preview, all child themed colors update
+  // in real time except this root widgetBg until the widget is re-captured (wrapping in a
+  // RemoteBox and swapping to system_secondary_container_* did not fix it).
   RemoteColumn(
     modifier = RemoteModifier.fillMaxSize().background(palette.widgetBg),
     verticalArrangement = RemoteArrangement.Top,

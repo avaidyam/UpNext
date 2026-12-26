@@ -141,7 +141,6 @@ class DayBlockWearWidget : GlanceWearWidget() {
         scheme = scheme,
         widgetWidthDp = contentWidthDp,
         emptyPromptIntent = ::wearSettingsIntent,
-        widgetBgColor = Color.Black,
       )
     }
   }
@@ -257,8 +256,7 @@ class WearMainActivity : ComponentActivity() {
                   widgetWidthDp = widthDp,
                   widgetHeightDp = heightDp,
                   emptyPromptIntent = ::wearSettingsIntent,
-                  widgetBgColor = Color.Black,
-                  isWearEdgeButtons = true,
+                            isWearEdgeButtons = true,
                 ).getOrNull()
               }
           }
@@ -341,7 +339,6 @@ private fun WearMainChromePreview() {
       widthDp = 216f,
       heightDp = 216f,
       scheme = darkScheme,
-      widgetBgColor = Color.Black,
       isWearEdgeButtons = true,
     )
   }
@@ -403,7 +400,6 @@ private fun WidgetRemotePlayerPreviewHost(
   widthDp: Float,
   heightDp: Float,
   scheme: androidx.compose.material3.ColorScheme = androidx.compose.material3.lightColorScheme(),
-  widgetBgColor: Color? = null,
   isWearEdgeButtons: Boolean = false,
   compactDateHeader: Boolean = false,
   allowMultilineEvents: Boolean = false,
@@ -416,7 +412,6 @@ private fun WidgetRemotePlayerPreviewHost(
       widthDp,
       heightDp,
       scheme,
-      widgetBgColor,
       isWearEdgeButtons,
       compactDateHeader,
       allowMultilineEvents,
@@ -432,7 +427,6 @@ private fun WidgetRemotePlayerPreviewHost(
             widgetWidthDp = widthDp,
             widgetHeightDp = heightDp,
             emptyPromptIntent = { android.content.Intent() },
-            widgetBgColor = widgetBgColor,
             isWearEdgeButtons = isWearEdgeButtons,
           ).getOrThrow()
         }
