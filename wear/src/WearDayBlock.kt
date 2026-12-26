@@ -503,46 +503,30 @@ private fun WidgetShowcaseGridPreview() {
     androidx.compose.foundation.layout.Column(
       verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(28.dp),
     ) {
-      val baseContext = LocalContext.current
       for (scheme in listOf(lightScheme, darkScheme)) {
-        val isDark = scheme === darkScheme
-        val themedContext =
-          remember(baseContext, isDark) {
-            val config = android.content.res.Configuration(baseContext.resources.configuration)
-            val nightMode =
-              if (isDark) {
-                android.content.res.Configuration.UI_MODE_NIGHT_YES
-              } else {
-                android.content.res.Configuration.UI_MODE_NIGHT_NO
-              }
-            config.uiMode = (config.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or nightMode
-            baseContext.createConfigurationContext(config)
+        androidx.compose.foundation.layout.Row(
+          horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(24.dp),
+          verticalAlignment = Alignment.Top,
+        ) {
+          Box(modifier = Modifier.size(220.dp, 330.dp).clip(cardShape)) {
+            WidgetRemotePlayerPreviewHost(
+              continuousScroll = true,
+              dayCount = 1,
+              widthDp = 220f,
+              heightDp = 330f,
+              scheme = scheme,
+              compactDateHeader = true,
+            )
           }
-        androidx.compose.runtime.CompositionLocalProvider(LocalContext provides themedContext) {
-          androidx.compose.foundation.layout.Row(
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(24.dp),
-            verticalAlignment = Alignment.Top,
-          ) {
-            Box(modifier = Modifier.size(220.dp, 330.dp).clip(cardShape)) {
-              WidgetRemotePlayerPreviewHost(
-                continuousScroll = true,
-                dayCount = 1,
-                widthDp = 220f,
-                heightDp = 330f,
-                scheme = scheme,
-                compactDateHeader = true,
-              )
-            }
-            Box(modifier = Modifier.size(420.dp, 640.dp).clip(cardShape)) {
-              WidgetRemotePlayerPreviewHost(
-                continuousScroll = false,
-                dayCount = 4,
-                widthDp = 420f,
-                heightDp = 640f,
-                scheme = scheme,
-                allowMultilineEvents = true,
-              )
-            }
+          Box(modifier = Modifier.size(420.dp, 640.dp).clip(cardShape)) {
+            WidgetRemotePlayerPreviewHost(
+              continuousScroll = false,
+              dayCount = 4,
+              widthDp = 420f,
+              heightDp = 640f,
+              scheme = scheme,
+              allowMultilineEvents = true,
+            )
           }
         }
       }
