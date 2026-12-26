@@ -239,11 +239,7 @@ suspend fun updateDayBlockAppWidgets(
         }
       }
     val allEvents =
-      if (config.showContactBirthdays) {
-        events + withContext(Dispatchers.IO) { queryContactBirthdays(appCtx, config.daysBeforeToday, config.daysAfterToday) }
-      } else {
-        events
-      }
+      events + withContext(Dispatchers.IO) { queryContactBirthdays(appCtx, selectedCalendars, config.daysBeforeToday, config.daysAfterToday) }
 
     val document = CalendarRepository.buildDocument(allEvents, config, currentTimeHour)
     val options = runCatching { appWidgetManager.getAppWidgetOptions(appWidgetId) }.getOrNull()

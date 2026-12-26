@@ -466,32 +466,6 @@ fun WearWidgetSettingsScreen(onDone: () -> Unit) {
           )
         }
 
-        item(key = "opt_contact_birthdays", contentType = "switch") {
-          val contactsCtx = LocalContext.current
-          val contactsPermLauncher =
-            rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-              if (granted) updateConfig { it.copy(showContactBirthdays = true) }
-            }
-          WearConfigSwitch(
-            label = "Contact Birthdays",
-            description = "Show birthdays from Contacts",
-            checkedProvider = { state.config.showContactBirthdays },
-            onCheckedChange = { show ->
-              if (show && !hasReadContactsPermission(contactsCtx)) {
-                contactsPermLauncher.launch(android.Manifest.permission.READ_CONTACTS)
-              } else {
-                updateConfig { it.copy(showContactBirthdays = show) }
-              }
-            },
-            transformation = rememberSurfaceTransformation(transformationSpec),
-            modifier =
-              Modifier.fillMaxWidth()
-                .transformedHeight(this, transformationSpec)
-                .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
-                .testTag("show_contact_birthdays_switch"),
-          )
-        }
-
         item(key = "opt_hide_month", contentType = "switch") {
           WearConfigSwitch(
             label = "Hide Month Header",

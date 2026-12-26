@@ -126,11 +126,7 @@ private suspend fun loadWearTimeline(context: Context): Pair<RemoteDayViewDocume
         availableCalendars = availableCalendars,
       )
     val allEvents =
-      if (config.showContactBirthdays) {
-        events + queryContactBirthdays(context, config.daysBeforeToday, config.daysAfterToday)
-      } else {
-        events
-      }
+      events + queryContactBirthdays(context, selectedIds, config.daysBeforeToday, config.daysAfterToday)
     CalendarRepository.buildDocument(allEvents, config) to selectedIds.size
   }
 

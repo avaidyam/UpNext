@@ -500,26 +500,6 @@ fun DisplayOptionsCard(
         switchTestTag = "allow_multiline_events_switch",
       )
 
-      val contactsCtx = LocalContext.current
-      val contactsPermLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-          if (granted) onUpdateConfig { it.copy(showContactBirthdays = true) }
-        }
-      OptionSwitchRow(
-        title = "Show Contact Birthdays",
-        description = "Display birthdays from your Contacts as all-day events.",
-        checked = config.showContactBirthdays,
-        onCheckedChange = { show ->
-          if (show && !hasReadContactsPermission(contactsCtx)) {
-            contactsPermLauncher.launch(android.Manifest.permission.READ_CONTACTS)
-          } else {
-            onUpdateConfig { it.copy(showContactBirthdays = show) }
-          }
-        },
-        rowTestTag = "show_contact_birthdays_row",
-        switchTestTag = "show_contact_birthdays_switch",
-      )
-
       OptionSwitchRow(
         title = "Hide Month Header",
         description = "Omit the month title and add-event button at the top.",
