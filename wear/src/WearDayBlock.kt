@@ -347,7 +347,12 @@ private fun WearMainChromePreview() {
   }
 }
 
-private fun samplePreviewDocument(continuousScroll: Boolean, dayCount: Int): RemoteDayViewDocument {
+private fun samplePreviewDocument(
+  continuousScroll: Boolean,
+  dayCount: Int,
+  compactDateHeader: Boolean = false,
+  allowMultilineEvents: Boolean = false,
+): RemoteDayViewDocument {
   val expressive = EXPRESSIVE_EVENT_COLORS.values.distinct()
   val events =
     listOf(
@@ -378,10 +383,11 @@ private fun samplePreviewDocument(continuousScroll: Boolean, dayCount: Int): Rem
     WidgetConfig(
       daysBeforeToday = 0,
       daysAfterToday = (dayCount - 1).coerceAtLeast(0),
-      compactDateHeader = false,
+      compactDateHeader = compactDateHeader,
       continuousScroll = continuousScroll,
       showWeekNumber = true,
       pinAllDayEvents = true,
+      allowMultilineEvents = allowMultilineEvents,
     )
   return CalendarRepository.buildDocument(
     events = events.filter { it.dayIndex < dayCount },
@@ -399,11 +405,23 @@ private fun WidgetRemotePlayerPreviewHost(
   scheme: androidx.compose.material3.ColorScheme = androidx.compose.material3.lightColorScheme(),
   widgetBgColor: Color? = null,
   isWearEdgeButtons: Boolean = false,
+  compactDateHeader: Boolean = false,
+  allowMultilineEvents: Boolean = false,
 ) {
   val context = LocalContext.current
   val result =
-    remember<Result<CapturedRemoteDayWidget>>(continuousScroll, dayCount, widthDp, heightDp, scheme, widgetBgColor, isWearEdgeButtons) {
-      val doc = samplePreviewDocument(continuousScroll, dayCount)
+    remember<Result<CapturedRemoteDayWidget>>(
+      continuousScroll,
+      dayCount,
+      widthDp,
+      heightDp,
+      scheme,
+      widgetBgColor,
+      isWearEdgeButtons,
+      compactDateHeader,
+      allowMultilineEvents,
+    ) {
+      val doc = samplePreviewDocument(continuousScroll, dayCount, compactDateHeader, allowMultilineEvents)
       runCatching {
         kotlinx.coroutines.runBlocking {
           captureRemoteDayWidget(
@@ -446,13 +464,25 @@ private fun WidgetRemotePlayerPreviewHost(
 @androidx.compose.ui.tooling.preview.Preview(name = "Continuous Scroll 2x3", widthDp = 220, heightDp = 330, showBackground = true)
 @androidx.compose.runtime.Composable
 private fun WidgetContinuousScroll2x3Preview() {
-  WidgetRemotePlayerPreviewHost(continuousScroll = true, dayCount = 1, widthDp = 220f, heightDp = 330f)
+  WidgetRemotePlayerPreviewHost(
+    continuousScroll = true,
+    dayCount = 1,
+    widthDp = 220f,
+    heightDp = 330f,
+    compactDateHeader = true,
+  )
 }
 
 @androidx.compose.ui.tooling.preview.Preview(name = "Multi Day 4x6", widthDp = 420, heightDp = 640, showBackground = true)
 @androidx.compose.runtime.Composable
 private fun WidgetMultiDay4x6Preview() {
-  WidgetRemotePlayerPreviewHost(continuousScroll = false, dayCount = 4, widthDp = 420f, heightDp = 640f)
+  WidgetRemotePlayerPreviewHost(
+    continuousScroll = false,
+    dayCount = 4,
+    widthDp = 420f,
+    heightDp = 640f,
+    allowMultilineEvents = true,
+  )
 }
 
 @androidx.compose.ui.tooling.preview.Preview(name = "Widget Showcase Grid", widthDp = 720, heightDp = 1364, showBackground = true)
@@ -485,6 +515,7 @@ private fun WidgetShowcaseGridPreview() {
               widthDp = 220f,
               heightDp = 330f,
               scheme = scheme,
+              compactDateHeader = true,
             )
           }
           Box(modifier = Modifier.size(420.dp, 640.dp).clip(cardShape)) {
@@ -494,6 +525,7 @@ private fun WidgetShowcaseGridPreview() {
               widthDp = 420f,
               heightDp = 640f,
               scheme = scheme,
+              allowMultilineEvents = true,
             )
           }
         }
