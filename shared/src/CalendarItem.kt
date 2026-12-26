@@ -286,6 +286,7 @@ object CalendarRepository {
   private val WEARABLE_ATTENDEES_URI: Uri = Uri.withAppendedPath(WEARABLE_CALENDAR_CONTENT_URI, "attendees")
 
   private const val WEAR_CALENDAR_ID_FLAG = Long.MIN_VALUE
+  const val BIRTHDAYS_CALENDAR_ID = -1L
   private const val DEFAULT_CALENDAR_COLOR = 0xFF4CAF50.toInt()
   private const val SYNC_REQUEST_COOLDOWN_MS = 60_000L
   private val lastSyncRequestMsByAccount = ConcurrentHashMap<String, Long>()
@@ -300,7 +301,7 @@ object CalendarRepository {
     val normalizedTitle: String,
   )
 
-  fun isWearCalendarId(encodedId: Long): Boolean = encodedId < 0L
+  fun isWearCalendarId(encodedId: Long): Boolean = encodedId < 0L && encodedId != BIRTHDAYS_CALENDAR_ID
 
   private fun encodeWearCalendarId(rawId: Long): Long = rawId.coerceAtLeast(0L) or WEAR_CALENDAR_ID_FLAG
 
@@ -586,8 +587,15 @@ object CalendarRepository {
     if (!hasReadCalendarPermission(context)) return emptyList()
     val standardCalendars = queryStandardCalendars(context)
     val wearCalendars = queryWearableSyncedCalendars(context)
-    if (wearCalendars.isEmpty()) return standardCalendars
-    if (standardCalendars.isEmpty()) return wearCalendars
+    val birthdaysEntry =
+      SystemCalendarInfo(
+        id = BIRTHDAYS_CALENDAR_ID,
+        displayName = "Birthdays",
+        accountName = "Synced from calendars",
+        colorArgb = DEFAULT_CALENDAR_COLOR,
+      )
+    if (wearCalendars.isEmpty()) return standardCalendars + birthdaysEntry
+    if (standardCalendars.isEmpty()) return wearCalendars + birthdaysEntry
 
     val standardKeys =
       standardCalendars.map {
@@ -599,7 +607,7 @@ object CalendarRepository {
         val key = cal.displayName.lowercase(Locale.ROOT) to cal.accountName.lowercase(Locale.ROOT)
         if (key in standardKeys) cal.copy(accountName = "${cal.accountName} (Watch Sync)") else cal
       }
-    return standardCalendars + labeledWearCalendars
+    return standardCalendars + labeledWearCalendars + birthdaysEntry
   }
 
   /**
@@ -617,7 +625,7 @@ object CalendarRepository {
     val accountsToSync = LinkedHashMap<String, Account>()
 
     for (cal in calendars) {
-      if (cal.id !in selectedIds || cal.isWearSynced || isWearCalendarId(cal.id)) continue
+      if (cal.id !in selectedIds || cal.isWearSynced || isWearCalendarId(cal.id) || cal.id == BIRTHDAYS_CALENDAR_ID) continue
       val isExternalAccount =
         cal.accountName.isNotBlank() &&
           cal.accountType.isNotBlank() &&
@@ -849,7 +857,8 @@ object CalendarRepository {
 
     val calendarAccountById =
       (availableCalendars ?: queryAvailableSystemCalendars(context)).associate { it.id to it.accountName }
-    val standardSelectedIds = selectedCalendarIds.filter { !isWearCalendarId(it) }.toSet()
+    val includeBirthdays = BIRTHDAYS_CALENDAR_ID in selectedCalendarIds
+    val standardSelectedIds = selectedCalendarIds.filter { !isWearCalendarId(it) && it != BIRTHDAYS_CALENDAR_ID }.toSet()
     val wearSelectedRawIds = selectedCalendarIds.filter { isWearCalendarId(it) }.map { decodeWearCalendarId(it) }.toSet()
 
     val standardResults = mutableListOf<CalendarEvent>()
@@ -896,6 +905,51 @@ object CalendarRepository {
         )
       }
       resolveBirthdayEvents(context, standardResults)
+      if (!includeBirthdays) {
+        standardResults.removeAll { it.isBirthday }
+      }
+    }
+
+    if (includeBirthdays) {
+      val birthdayOnlyIds =
+        calendarAccountById.keys
+          .filter { !isWearCalendarId(it) && it != BIRTHDAYS_CALENDAR_ID && it !in standardSelectedIds }
+          .toSet()
+      if (birthdayOnlyIds.isNotEmpty()) {
+        val birthdayOnlyResults = mutableListOf<CalendarEvent>()
+        val queryUri =
+          CalendarContract.Instances.CONTENT_URI.buildUpon().apply {
+            ContentUris.appendId(this, queryBeginMillis)
+            ContentUris.appendId(this, queryEndMillis)
+          }.build()
+        val selection = "${CalendarContract.Instances.CALENDAR_ID} IN (${birthdayOnlyIds.joinToString(",")})"
+        val _ = runCatching {
+          context.contentResolver
+            .query(
+              queryUri,
+              projection,
+              selection,
+              null,
+              "${CalendarContract.Instances.BEGIN} ASC",
+            )
+            ?.use { cursor ->
+              collectEventsFromCursor(
+                cursor = cursor,
+                selectedRawIds = birthdayOnlyIds,
+                isWearSource = false,
+                calendarAccountById = calendarAccountById,
+                clampedBefore = clampedBefore,
+                totalDays = totalDays,
+                rangeStartMillis = rangeStartMillis,
+                dayBoundaries = dayBoundaries,
+                results = birthdayOnlyResults,
+                pendingInviteChecks = mutableMapOf(),
+              )
+            }
+        }
+        resolveBirthdayEvents(context, birthdayOnlyResults)
+        standardResults.addAll(birthdayOnlyResults.filter { it.isBirthday })
+      }
     }
 
     val wearResults = mutableListOf<CalendarEvent>()
