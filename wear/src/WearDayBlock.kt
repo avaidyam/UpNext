@@ -348,69 +348,43 @@ private fun WearMainChromePreview() {
 }
 
 private fun samplePreviewDocument(continuousScroll: Boolean, dayCount: Int): RemoteDayViewDocument {
-  val dayLabels = listOf("Fri" to "25", "Sat" to "26", "Sun" to "27", "Mon" to "28")
-  val eventsByDay =
+  val events =
     listOf(
-      listOf(
-        CalendarEvent(systemEventId = 1, dayIndex = 0, title = "Standup", startHour = 9f, endHour = 9.75f, rawCalendarColor = 0x039BE5, isRepeating = true),
-        CalendarEvent(systemEventId = 2, dayIndex = 0, title = "Design Review", startHour = 10f, endHour = 11.5f, rawCalendarColor = 0xF6BF26, location = "Room 4B"),
-        CalendarEvent(systemEventId = 3, dayIndex = 0, title = "1:1 Sync", startHour = 10f, endHour = 11f, rawCalendarColor = 0xE67C73, isRepeating = true),
-        CalendarEvent(systemEventId = 4, dayIndex = 0, title = "Lunch Break", startHour = 12f, endHour = 13f, rawCalendarColor = 0x33B679),
-        CalendarEvent(systemEventId = 5, dayIndex = 0, title = "Focus Time", startHour = 13.5f, endHour = 15.5f, rawCalendarColor = 0x3F51B5, isRepeating = true),
-        CalendarEvent(systemEventId = 6, dayIndex = 0, title = "Release Prep", startHour = 14.25f, endHour = 15.25f, rawCalendarColor = 0xF4511E),
-      ),
-      listOf(
-        CalendarEvent(systemEventId = 11, dayIndex = 1, title = "Morning Run", startHour = 8f, endHour = 9f, rawCalendarColor = 0x0B8043, isRepeating = true),
-        CalendarEvent(systemEventId = 12, dayIndex = 1, title = "Brunch w/ Alex", startHour = 10.5f, endHour = 12f, rawCalendarColor = 0xD81B60, location = "Cafe Sol"),
-        CalendarEvent(systemEventId = 13, dayIndex = 1, title = "Errands", startHour = 13f, endHour = 14.5f, rawCalendarColor = 0x616161),
-        CalendarEvent(systemEventId = 14, dayIndex = 1, title = "Movie Night", startHour = 15f, endHour = 16f, rawCalendarColor = 0x8E24AA, inviteStatus = InviteStatus.TENTATIVE),
-      ),
-      listOf(
-        CalendarEvent(systemEventId = 21, dayIndex = 2, title = "Coffee & Reading", startHour = 8.5f, endHour = 10f, rawCalendarColor = 0x795548),
-        CalendarEvent(systemEventId = 22, dayIndex = 2, title = "Family Call", startHour = 11f, endHour = 12f, rawCalendarColor = 0x7986CB, isRepeating = true),
-        CalendarEvent(systemEventId = 23, dayIndex = 2, title = "Meal Prep", startHour = 13f, endHour = 15f, rawCalendarColor = 0x7CB342),
-        CalendarEvent(systemEventId = 24, dayIndex = 2, title = "Old Hold", startHour = 13.75f, endHour = 14.5f, rawCalendarColor = 0xD50000, inviteStatus = InviteStatus.DECLINED),
-      ),
-      listOf(
-        CalendarEvent(systemEventId = 31, dayIndex = 3, title = "Standup", startHour = 9f, endHour = 9.75f, rawCalendarColor = 0x039BE5, isRepeating = true),
-        CalendarEvent(systemEventId = 32, dayIndex = 3, title = "Sprint Planning", startHour = 10f, endHour = 11.5f, rawCalendarColor = 0x4285F4, location = "Main Conf"),
-        CalendarEvent(systemEventId = 33, dayIndex = 3, title = "Tech Talk", startHour = 10.75f, endHour = 12f, rawCalendarColor = 0x009688),
-        CalendarEvent(systemEventId = 34, dayIndex = 3, title = "Dentist", startHour = 13f, endHour = 14f, rawCalendarColor = 0xB39DDB, location = "Downtown"),
-        CalendarEvent(systemEventId = 35, dayIndex = 3, title = "Deep Work", startHour = 14.5f, endHour = 16f, rawCalendarColor = 0x33B679),
-      ),
+      CalendarEvent(systemEventId = 1, dayIndex = 0, title = "Standup", startHour = 9f, endHour = 9.75f, rawCalendarColor = 0x039BE5, isRepeating = true),
+      CalendarEvent(systemEventId = 2, dayIndex = 0, title = "Design Review", startHour = 10f, endHour = 11.5f, rawCalendarColor = 0xF6BF26, location = "Room 4B"),
+      CalendarEvent(systemEventId = 3, dayIndex = 0, title = "1:1 Sync", startHour = 10f, endHour = 11f, rawCalendarColor = 0xE67C73, isRepeating = true),
+      CalendarEvent(systemEventId = 4, dayIndex = 0, title = "Lunch Break", startHour = 12f, endHour = 13f, rawCalendarColor = 0x33B679),
+      CalendarEvent(systemEventId = 5, dayIndex = 0, title = "Focus Time", startHour = 13.5f, endHour = 15.5f, rawCalendarColor = 0x3F51B5, isRepeating = true),
+      CalendarEvent(systemEventId = 6, dayIndex = 0, title = "Release Prep", startHour = 14.25f, endHour = 15.25f, rawCalendarColor = 0xF4511E),
+      CalendarEvent(systemEventId = 99L, dayIndex = 0, title = "Holiday", startHour = 0f, endHour = 24f, rawCalendarColor = 0xF6BF26, isAllDay = true),
+      CalendarEvent(systemEventId = 11, dayIndex = 1, title = "Morning Run", startHour = 8f, endHour = 9f, rawCalendarColor = 0x0B8043, isRepeating = true),
+      CalendarEvent(systemEventId = 12, dayIndex = 1, title = "Brunch w/ Alex", startHour = 10.5f, endHour = 12f, rawCalendarColor = 0xD81B60, location = "Cafe Sol"),
+      CalendarEvent(systemEventId = 13, dayIndex = 1, title = "Errands", startHour = 13f, endHour = 14.5f, rawCalendarColor = 0x616161),
+      CalendarEvent(systemEventId = 14, dayIndex = 1, title = "Movie Night", startHour = 15f, endHour = 16f, rawCalendarColor = 0x8E24AA, inviteStatus = InviteStatus.TENTATIVE),
+      CalendarEvent(systemEventId = 21, dayIndex = 2, title = "Coffee & Reading", startHour = 8.5f, endHour = 10f, rawCalendarColor = 0x795548),
+      CalendarEvent(systemEventId = 22, dayIndex = 2, title = "Family Call", startHour = 11f, endHour = 12f, rawCalendarColor = 0x7986CB, isRepeating = true),
+      CalendarEvent(systemEventId = 23, dayIndex = 2, title = "Meal Prep", startHour = 13f, endHour = 15f, rawCalendarColor = 0x7CB342),
+      CalendarEvent(systemEventId = 24, dayIndex = 2, title = "Old Hold", startHour = 13.75f, endHour = 14.5f, rawCalendarColor = 0xD50000, inviteStatus = InviteStatus.DECLINED),
+      CalendarEvent(systemEventId = 100L, dayIndex = 2, title = "Pay Rent", startHour = 0f, endHour = 24f, rawCalendarColor = 0xAD1457, isAllDay = true, isRepeating = true),
+      CalendarEvent(systemEventId = 31, dayIndex = 3, title = "Standup", startHour = 9f, endHour = 9.75f, rawCalendarColor = 0x039BE5, isRepeating = true),
+      CalendarEvent(systemEventId = 32, dayIndex = 3, title = "Sprint Planning", startHour = 10f, endHour = 11.5f, rawCalendarColor = 0x4285F4, location = "Main Conf"),
+      CalendarEvent(systemEventId = 33, dayIndex = 3, title = "Tech Talk", startHour = 10.75f, endHour = 12f, rawCalendarColor = 0x009688),
+      CalendarEvent(systemEventId = 34, dayIndex = 3, title = "Dentist", startHour = 13f, endHour = 14f, rawCalendarColor = 0xB39DDB, location = "Downtown"),
+      CalendarEvent(systemEventId = 35, dayIndex = 3, title = "Deep Work", startHour = 14.5f, endHour = 16f, rawCalendarColor = 0x33B679),
     )
-  val allDayByDay =
-    listOf(
-      listOf(CalendarEvent(systemEventId = 99L, dayIndex = 0, title = "Holiday", startHour = 0f, endHour = 24f, rawCalendarColor = 0xF6BF26, isAllDay = true)),
-      emptyList(),
-      listOf(CalendarEvent(systemEventId = 100L, dayIndex = 2, title = "Pay Rent", startHour = 0f, endHour = 24f, rawCalendarColor = 0xAD1457, isAllDay = true, isRepeating = true)),
-      emptyList(),
+  val config =
+    WidgetConfig(
+      daysBeforeToday = 0,
+      daysAfterToday = (dayCount - 1).coerceAtLeast(0),
+      compactDateHeader = false,
+      continuousScroll = continuousScroll,
+      showWeekNumber = true,
+      pinAllDayEvents = true,
     )
-  val days = (0 until dayCount).map { idx ->
-    val (dow, num) = dayLabels[idx % dayLabels.size]
-    RemoteDayColumnSpec(
-      dayIndex = idx,
-      headerDayOfWeek = dow,
-      headerDayNumber = num,
-      dateSubtitle = "$dow $num",
-      weekNumberLabel = "W52",
-      monthHeaderLabel = if (idx == 0) "December" else null,
-      monthHeaderYear = if (idx == 0) "2026" else null,
-      showCreateEventButton = idx == 0,
-      allDayEvents = allDayByDay[idx % allDayByDay.size],
-      windowStartHour = 8,
-      windowEndHour = 20,
-      placements = computeOverlapPlacements(eventsByDay[idx % eventsByDay.size]),
-    )
-  }
-  return RemoteDayViewDocument(
+  return CalendarRepository.buildDocument(
+    events = events.filter { it.dayIndex < dayCount },
+    config = config,
     currentTimeHour = 9.6f,
-    currentTimeFormatted = "9:37",
-    days = days,
-    compactDateHeader = false,
-    continuousScroll = continuousScroll,
-    showWeekNumber = true,
-    pinAllDayEvents = true,
   )
 }
 
