@@ -66,6 +66,7 @@ data class WidgetConfig(
   val showFull24Hours: Boolean = false,
   val startAtCurrentTime: Boolean = false,
   val allowMultilineEvents: Boolean = false,
+  val showContactBirthdays: Boolean = false,
   val hourHeightDp: Float = DEFAULT_HOUR_HEIGHT_DP,
 ) {
   fun normalized(): WidgetConfig =

@@ -125,7 +125,13 @@ private suspend fun loadWearTimeline(context: Context): Pair<RemoteDayViewDocume
         daysAfterToday = config.daysAfterToday,
         availableCalendars = availableCalendars,
       )
-    CalendarRepository.buildDocument(events, config) to selectedIds.size
+    val allEvents =
+      if (config.showContactBirthdays) {
+        events + queryContactBirthdays(context, config.daysBeforeToday, config.daysAfterToday)
+      } else {
+        events
+      }
+    CalendarRepository.buildDocument(allEvents, config) to selectedIds.size
   }
 
 class DayBlockWearWidget : GlanceWearWidget() {
