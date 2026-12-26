@@ -142,7 +142,7 @@ private data class WidgetPalette(
 // Maps Google Calendar's Modern (24), Classic calendar (24), and Classic event (11) DB RGB hex
 // codes to their sampled Material 3 Expressive light-mode shades. Dark mode is derived smoothly
 // via HSL so both built-in and custom colors stay cohesive.
-private val EXPRESSIVE_EVENT_COLORS: Map<Int, Int> =
+val EXPRESSIVE_EVENT_COLORS: Map<Int, Int> =
   mapOf(
     // Modern (Calendar & Event)
     0xAD1457 to 0xC15376, // Radicchio

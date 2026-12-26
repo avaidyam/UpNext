@@ -348,30 +348,31 @@ private fun WearMainChromePreview() {
 }
 
 private fun samplePreviewDocument(continuousScroll: Boolean, dayCount: Int): RemoteDayViewDocument {
+  val expressive = EXPRESSIVE_EVENT_COLORS.values.distinct()
   val events =
     listOf(
-      CalendarEvent(systemEventId = 1, dayIndex = 0, title = "Standup", startHour = 9f, endHour = 9.75f, rawCalendarColor = 0x039BE5, isRepeating = true),
-      CalendarEvent(systemEventId = 2, dayIndex = 0, title = "Design Review", startHour = 10f, endHour = 11.5f, rawCalendarColor = 0xF6BF26, location = "Room 4B"),
-      CalendarEvent(systemEventId = 3, dayIndex = 0, title = "1:1 Sync", startHour = 10f, endHour = 11f, rawCalendarColor = 0xE67C73, isRepeating = true),
-      CalendarEvent(systemEventId = 4, dayIndex = 0, title = "Lunch Break", startHour = 12f, endHour = 13f, rawCalendarColor = 0x33B679),
-      CalendarEvent(systemEventId = 5, dayIndex = 0, title = "Focus Time", startHour = 13.5f, endHour = 15.5f, rawCalendarColor = 0x3F51B5, isRepeating = true),
-      CalendarEvent(systemEventId = 6, dayIndex = 0, title = "Release Prep", startHour = 14.25f, endHour = 15.25f, rawCalendarColor = 0xF4511E),
-      CalendarEvent(systemEventId = 99L, dayIndex = 0, title = "Holiday", startHour = 0f, endHour = 24f, rawCalendarColor = 0xF6BF26, isAllDay = true),
-      CalendarEvent(systemEventId = 11, dayIndex = 1, title = "Morning Run", startHour = 8f, endHour = 9f, rawCalendarColor = 0x0B8043, isRepeating = true),
-      CalendarEvent(systemEventId = 12, dayIndex = 1, title = "Brunch w/ Alex", startHour = 10.5f, endHour = 12f, rawCalendarColor = 0xD81B60, location = "Cafe Sol"),
-      CalendarEvent(systemEventId = 13, dayIndex = 1, title = "Errands", startHour = 13f, endHour = 14.5f, rawCalendarColor = 0x616161),
-      CalendarEvent(systemEventId = 14, dayIndex = 1, title = "Movie Night", startHour = 15f, endHour = 16f, rawCalendarColor = 0x8E24AA, inviteStatus = InviteStatus.TENTATIVE),
-      CalendarEvent(systemEventId = 101L, dayIndex = 1, title = "Alex's Bday", startHour = 0f, endHour = 24f, rawCalendarColor = 0x009688, isAllDay = true, isRepeating = true, isBirthday = true),
-      CalendarEvent(systemEventId = 21, dayIndex = 2, title = "Coffee & Reading", startHour = 8.5f, endHour = 10f, rawCalendarColor = 0x795548),
-      CalendarEvent(systemEventId = 22, dayIndex = 2, title = "Family Call", startHour = 11f, endHour = 12f, rawCalendarColor = 0x7986CB, isRepeating = true),
-      CalendarEvent(systemEventId = 23, dayIndex = 2, title = "Meal Prep", startHour = 13f, endHour = 15f, rawCalendarColor = 0x7CB342),
-      CalendarEvent(systemEventId = 24, dayIndex = 2, title = "Old Hold", startHour = 13.75f, endHour = 14.5f, rawCalendarColor = 0xD50000, inviteStatus = InviteStatus.DECLINED),
-      CalendarEvent(systemEventId = 100L, dayIndex = 2, title = "Pay Rent", startHour = 0f, endHour = 24f, rawCalendarColor = 0xAD1457, isAllDay = true, isRepeating = true),
-      CalendarEvent(systemEventId = 31, dayIndex = 3, title = "Standup", startHour = 9f, endHour = 9.75f, rawCalendarColor = 0x039BE5, isRepeating = true),
-      CalendarEvent(systemEventId = 32, dayIndex = 3, title = "Sprint Planning", startHour = 10f, endHour = 11.5f, rawCalendarColor = 0x4285F4, location = "Main Conf"),
-      CalendarEvent(systemEventId = 33, dayIndex = 3, title = "Tech Talk", startHour = 10.75f, endHour = 12f, rawCalendarColor = 0x009688),
-      CalendarEvent(systemEventId = 34, dayIndex = 3, title = "Dentist", startHour = 13f, endHour = 14f, rawCalendarColor = 0xB39DDB, location = "Downtown"),
-      CalendarEvent(systemEventId = 35, dayIndex = 3, title = "Deep Work", startHour = 14.5f, endHour = 16f, rawCalendarColor = 0x33B679),
+      CalendarEvent(systemEventId = 1, dayIndex = 0, title = "Standup", startHour = 9f, endHour = 9.75f, rawCalendarColor = expressive[14], isRepeating = true),
+      CalendarEvent(systemEventId = 2, dayIndex = 0, title = "Design Review", startHour = 10f, endHour = 11.5f, rawCalendarColor = expressive[7], location = "Room 4B"),
+      CalendarEvent(systemEventId = 3, dayIndex = 0, title = "1:1 Sync", startHour = 10f, endHour = 11f, rawCalendarColor = expressive[2], isRepeating = true),
+      CalendarEvent(systemEventId = 4, dayIndex = 0, title = "Lunch Break", startHour = 12f, endHour = 13f, rawCalendarColor = expressive[12]),
+      CalendarEvent(systemEventId = 5, dayIndex = 0, title = "Focus Time", startHour = 13.5f, endHour = 15.5f, rawCalendarColor = expressive[17], isRepeating = true),
+      CalendarEvent(systemEventId = 6, dayIndex = 0, title = "Release Prep", startHour = 14.25f, endHour = 15.25f, rawCalendarColor = expressive[4]),
+      CalendarEvent(systemEventId = 99L, dayIndex = 0, title = "Holiday", startHour = 0f, endHour = 24f, rawCalendarColor = expressive[7], isAllDay = true),
+      CalendarEvent(systemEventId = 11, dayIndex = 1, title = "Morning Run", startHour = 8f, endHour = 9f, rawCalendarColor = expressive[11], isRepeating = true),
+      CalendarEvent(systemEventId = 12, dayIndex = 1, title = "Brunch w/ Alex", startHour = 10.5f, endHour = 12f, rawCalendarColor = expressive[1], location = "Cafe Sol"),
+      CalendarEvent(systemEventId = 13, dayIndex = 1, title = "Errands", startHour = 13f, endHour = 14.5f, rawCalendarColor = expressive[22]),
+      CalendarEvent(systemEventId = 14, dayIndex = 1, title = "Movie Night", startHour = 15f, endHour = 16f, rawCalendarColor = expressive[20], inviteStatus = InviteStatus.TENTATIVE),
+      CalendarEvent(systemEventId = 101L, dayIndex = 1, title = "Alex's Bday", startHour = 0f, endHour = 24f, rawCalendarColor = expressive[13], isAllDay = true, isRepeating = true, isBirthday = true),
+      CalendarEvent(systemEventId = 21, dayIndex = 2, title = "Coffee & Reading", startHour = 8.5f, endHour = 10f, rawCalendarColor = expressive[21]),
+      CalendarEvent(systemEventId = 22, dayIndex = 2, title = "Family Call", startHour = 11f, endHour = 12f, rawCalendarColor = expressive[16], isRepeating = true),
+      CalendarEvent(systemEventId = 23, dayIndex = 2, title = "Meal Prep", startHour = 13f, endHour = 15f, rawCalendarColor = expressive[10]),
+      CalendarEvent(systemEventId = 24, dayIndex = 2, title = "Old Hold", startHour = 13.75f, endHour = 14.5f, rawCalendarColor = expressive[3], inviteStatus = InviteStatus.DECLINED),
+      CalendarEvent(systemEventId = 100L, dayIndex = 2, title = "Pay Rent", startHour = 0f, endHour = 24f, rawCalendarColor = expressive[0], isAllDay = true, isRepeating = true),
+      CalendarEvent(systemEventId = 31, dayIndex = 3, title = "Standup", startHour = 9f, endHour = 9.75f, rawCalendarColor = expressive[14], isRepeating = true),
+      CalendarEvent(systemEventId = 32, dayIndex = 3, title = "Sprint Planning", startHour = 10f, endHour = 11.5f, rawCalendarColor = expressive[15], location = "Main Conf"),
+      CalendarEvent(systemEventId = 33, dayIndex = 3, title = "Tech Talk", startHour = 10.75f, endHour = 12f, rawCalendarColor = expressive[13]),
+      CalendarEvent(systemEventId = 34, dayIndex = 3, title = "Dentist", startHour = 13f, endHour = 14f, rawCalendarColor = expressive[18], location = "Downtown"),
+      CalendarEvent(systemEventId = 35, dayIndex = 3, title = "Deep Work", startHour = 14.5f, endHour = 16f, rawCalendarColor = expressive[12]),
     )
   val config =
     WidgetConfig(

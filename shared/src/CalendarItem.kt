@@ -288,7 +288,7 @@ object CalendarRepository {
 
   private const val WEAR_CALENDAR_ID_FLAG = Long.MIN_VALUE
   const val BIRTHDAYS_CALENDAR_ID = -1L
-  private const val DEFAULT_CALENDAR_COLOR = 0xFF4CAF50.toInt()
+  private const val DEFAULT_CALENDAR_COLOR = 0
   private const val SYNC_REQUEST_COOLDOWN_MS = 60_000L
   private val lastSyncRequestMsByAccount = ConcurrentHashMap<String, Long>()
 
