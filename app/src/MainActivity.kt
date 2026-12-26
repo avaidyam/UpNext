@@ -238,10 +238,8 @@ suspend fun updateDayBlockAppWidgets(
           CalendarRepository.querySystemCalendarEventsFor14Days(appCtx, selectedCalendars, config.daysBeforeToday, config.daysAfterToday)
         }
       }
-    val allEvents =
-      events + withContext(Dispatchers.IO) { queryContactBirthdays(appCtx, selectedCalendars, config.daysBeforeToday, config.daysAfterToday) }
 
-    val document = CalendarRepository.buildDocument(allEvents, config, currentTimeHour)
+    val document = CalendarRepository.buildDocument(events, config, currentTimeHour)
     val options = runCatching { appWidgetManager.getAppWidgetOptions(appWidgetId) }.getOrNull()
     val sizeCandidates = resolveWidgetSizeCandidatesDp(options)
 

@@ -585,25 +585,20 @@ object CalendarRepository {
     if (!hasReadCalendarPermission(context)) return emptyList()
     val standardCalendars = queryStandardCalendars(context)
     val wearCalendars = queryWearableSyncedCalendars(context)
-    val birthdayCalendars = queryContactBirthdayCalendars(context)
-    val calendarList =
-      when {
-        wearCalendars.isEmpty() -> standardCalendars
-        standardCalendars.isEmpty() -> wearCalendars
-        else -> {
-          val standardKeys =
-            standardCalendars.map {
-              it.displayName.lowercase(Locale.ROOT) to it.accountName.lowercase(Locale.ROOT)
-            }.toSet()
-          val labeledWearCalendars =
-            wearCalendars.map { cal ->
-              val key = cal.displayName.lowercase(Locale.ROOT) to cal.accountName.lowercase(Locale.ROOT)
-              if (key in standardKeys) cal.copy(accountName = "${cal.accountName} (Watch Sync)") else cal
-            }
-          standardCalendars + labeledWearCalendars
-        }
+    if (wearCalendars.isEmpty()) return standardCalendars
+    if (standardCalendars.isEmpty()) return wearCalendars
+
+    val standardKeys =
+      standardCalendars.map {
+        it.displayName.lowercase(Locale.ROOT) to it.accountName.lowercase(Locale.ROOT)
+      }.toSet()
+
+    val labeledWearCalendars =
+      wearCalendars.map { cal ->
+        val key = cal.displayName.lowercase(Locale.ROOT) to cal.accountName.lowercase(Locale.ROOT)
+        if (key in standardKeys) cal.copy(accountName = "${cal.accountName} (Watch Sync)") else cal
       }
-    return calendarList + birthdayCalendars
+    return standardCalendars + labeledWearCalendars
   }
 
   /**
@@ -621,7 +616,7 @@ object CalendarRepository {
     val accountsToSync = LinkedHashMap<String, Account>()
 
     for (cal in calendars) {
-      if (cal.id !in selectedIds || cal.isWearSynced || isWearCalendarId(cal.id) || isContactBirthdayCalendarId(cal.id)) continue
+      if (cal.id !in selectedIds || cal.isWearSynced || isWearCalendarId(cal.id)) continue
       val isExternalAccount =
         cal.accountName.isNotBlank() &&
           cal.accountType.isNotBlank() &&
@@ -853,7 +848,7 @@ object CalendarRepository {
 
     val calendarAccountById =
       (availableCalendars ?: queryAvailableSystemCalendars(context)).associate { it.id to it.accountName }
-    val standardSelectedIds = selectedCalendarIds.filter { !isWearCalendarId(it) && !isContactBirthdayCalendarId(it) }.toSet()
+    val standardSelectedIds = selectedCalendarIds.filter { !isWearCalendarId(it) }.toSet()
     val wearSelectedRawIds = selectedCalendarIds.filter { isWearCalendarId(it) }.map { decodeWearCalendarId(it) }.toSet()
 
     val standardResults = mutableListOf<CalendarEvent>()
