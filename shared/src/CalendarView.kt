@@ -49,6 +49,8 @@ import androidx.compose.remote.creation.compose.modifier.verticalScroll
 import androidx.compose.remote.creation.compose.modifier.width
 import androidx.compose.remote.creation.compose.shapes.RemoteCircleShape
 import androidx.compose.remote.creation.compose.shapes.RemoteRoundedCornerShape
+import androidx.compose.remote.creation.compose.state.RemoteColor
+import androidx.compose.remote.creation.compose.state.createThemedRemoteColor
 import androidx.compose.remote.creation.compose.state.rc
 import androidx.compose.remote.creation.compose.state.rdp
 import androidx.compose.remote.creation.compose.state.rf
@@ -87,27 +89,25 @@ private val DeclinedTitleStyle =
 
 private fun Color.opaque(): Color = Color(toArgb() or -0x1000000)
 
-private data class EventCardColors(val bg: Color, val fg: Color, val border: Color)
+private data class EventCardColors(val bg: RemoteColor, val fg: RemoteColor, val border: RemoteColor)
 
 private data class WidgetPalette(
-  val widgetBg: Color,
-  val hourBlock: Color,
-  val lightHourBox: Color,
-  val darkHourBox: Color,
-  val primary: Color,
-  val onPrimary: Color,
-  val secondaryContainer: Color,
-  val onSecondaryContainer: Color,
-  val tertiaryContainer: Color,
-  val onTertiaryContainer: Color,
-  val onSurface: Color,
-  val onSurfaceVariant: Color,
-  val divider: Color,
+  val widgetBg: RemoteColor,
+  val hourBlock: RemoteColor,
+  val primary: RemoteColor,
+  val onPrimary: RemoteColor,
+  val secondaryContainer: RemoteColor,
+  val onSecondaryContainer: RemoteColor,
+  val tertiaryContainer: RemoteColor,
+  val onTertiaryContainer: RemoteColor,
+  val onSurface: RemoteColor,
+  val onSurfaceVariant: RemoteColor,
+  val divider: RemoteColor,
   val isLightTheme: Boolean,
   val allowMultilineEvents: Boolean = false,
 ) {
   fun resolveEventColor(rawArgb: Int?): Color =
-    rawArgb?.takeIf { it != 0 }?.let { mapExpressiveEventColor(it, isLightTheme) } ?: primary
+    rawArgb?.takeIf { it != 0 }?.let { mapExpressiveEventColor(it, isLightTheme) } ?: Color.Transparent
 
   fun calendarBarColor(rawEventColor: Int?, rawCalendarColor: Int?): Color? {
     val calArgb = rawCalendarColor?.takeIf { it != 0 } ?: return null
@@ -124,7 +124,15 @@ private data class WidgetPalette(
         border = hourBlock,
       )
     }
-    val eventColor = resolveEventColor(rawCalendarColor)
+    val hasCustomColor = rawCalendarColor != null && rawCalendarColor != 0
+    if (!hasCustomColor) {
+      return EventCardColors(
+        bg = if (isUnacceptedInvite) hourBlock else primary,
+        fg = if (isUnacceptedInvite) primary else onPrimary,
+        border = if (isUnacceptedInvite) primary else hourBlock,
+      )
+    }
+    val eventColor = mapExpressiveEventColor(rawCalendarColor, isLightTheme)
     val fg =
       if (isUnacceptedInvite) {
         eventColor
@@ -132,9 +140,9 @@ private data class WidgetPalette(
         eventColor.toTintedForeground(isDarkText = eventColor.luminance() > 0.36f)
       }
     return EventCardColors(
-      bg = if (isUnacceptedInvite) hourBlock else eventColor,
-      fg = fg,
-      border = if (isUnacceptedInvite) eventColor else hourBlock,
+      bg = if (isUnacceptedInvite) hourBlock else eventColor.rc,
+      fg = fg.rc,
+      border = if (isUnacceptedInvite) eventColor.rc else hourBlock,
     )
   }
 }
@@ -237,6 +245,19 @@ private fun mapExpressiveEventColor(rawArgb: Int, isLightTheme: Boolean): Color 
   return if (isLightTheme) baseColor else baseColor.toDarkEventColor()
 }
 
+private fun themedColor(
+  lightResId: Int,
+  darkResId: Int,
+  defaultLight: Color,
+  defaultDark: Color,
+): RemoteColor =
+  RemoteColor.createThemedRemoteColor(
+    lightColorRes = lightResId,
+    darkColorRes = darkResId,
+    lightFallback = defaultLight.opaque(),
+    darkFallback = defaultDark.opaque(),
+  )
+
 private fun resolveWidgetPalette(
   context: Context,
   scheme: ColorScheme,
@@ -244,20 +265,87 @@ private fun resolveWidgetPalette(
   allowMultilineEvents: Boolean = false,
 ): WidgetPalette {
   val isLightTheme = scheme.surface.luminance() > 0.5f
+  val light = if (isLightTheme) scheme else dynamicLightColorScheme(context)
+  val dark = if (!isLightTheme) scheme else dynamicDarkColorScheme(context)
   return WidgetPalette(
-    widgetBg = (widgetBgColor ?: if (isLightTheme) scheme.surfaceContainer else scheme.surfaceContainerHighest).opaque(),
-    hourBlock = (if (isLightTheme) scheme.surfaceBright else scheme.surfaceContainer).opaque(),
-    lightHourBox = dynamicLightColorScheme(context).surfaceContainer.opaque(),
-    darkHourBox = dynamicDarkColorScheme(context).surfaceContainer.opaque(),
-    primary = scheme.primary.opaque(),
-    onPrimary = scheme.onPrimary.opaque(),
-    secondaryContainer = scheme.secondaryContainer.opaque(),
-    onSecondaryContainer = scheme.onSecondaryContainer.opaque(),
-    tertiaryContainer = scheme.tertiaryContainer.opaque(),
-    onTertiaryContainer = scheme.onTertiaryContainer.opaque(),
-    onSurface = scheme.onSurface.opaque(),
-    onSurfaceVariant = scheme.onSurfaceVariant.opaque(),
-    divider = scheme.outlineVariant.opaque(),
+    widgetBg =
+      widgetBgColor?.opaque()?.rc
+        ?: themedColor(
+          android.R.color.system_surface_container_light,
+          android.R.color.system_surface_container_highest_dark,
+          light.surfaceContainer,
+          dark.surfaceContainerHighest,
+        ),
+    hourBlock =
+      themedColor(
+        android.R.color.system_surface_bright_light,
+        android.R.color.system_surface_container_dark,
+        light.surfaceBright,
+        dark.surfaceContainer,
+      ),
+    primary =
+      themedColor(
+        android.R.color.system_primary_light,
+        android.R.color.system_primary_dark,
+        light.primary,
+        dark.primary,
+      ),
+    onPrimary =
+      themedColor(
+        android.R.color.system_on_primary_light,
+        android.R.color.system_on_primary_dark,
+        light.onPrimary,
+        dark.onPrimary,
+      ),
+    secondaryContainer =
+      themedColor(
+        android.R.color.system_secondary_container_light,
+        android.R.color.system_secondary_container_dark,
+        light.secondaryContainer,
+        dark.secondaryContainer,
+      ),
+    onSecondaryContainer =
+      themedColor(
+        android.R.color.system_on_secondary_container_light,
+        android.R.color.system_on_secondary_container_dark,
+        light.onSecondaryContainer,
+        dark.onSecondaryContainer,
+      ),
+    tertiaryContainer =
+      themedColor(
+        android.R.color.system_tertiary_container_light,
+        android.R.color.system_tertiary_container_dark,
+        light.tertiaryContainer,
+        dark.tertiaryContainer,
+      ),
+    onTertiaryContainer =
+      themedColor(
+        android.R.color.system_on_tertiary_container_light,
+        android.R.color.system_on_tertiary_container_dark,
+        light.onTertiaryContainer,
+        dark.onTertiaryContainer,
+      ),
+    onSurface =
+      themedColor(
+        android.R.color.system_on_surface_light,
+        android.R.color.system_on_surface_dark,
+        light.onSurface,
+        dark.onSurface,
+      ),
+    onSurfaceVariant =
+      themedColor(
+        android.R.color.system_on_surface_variant_light,
+        android.R.color.system_on_surface_variant_dark,
+        light.onSurfaceVariant,
+        dark.onSurfaceVariant,
+      ),
+    divider =
+      themedColor(
+        android.R.color.system_outline_variant_light,
+        android.R.color.system_outline_variant_dark,
+        light.outlineVariant,
+        dark.outlineVariant,
+      ),
     isLightTheme = isLightTheme,
     allowMultilineEvents = allowMultilineEvents,
   )
@@ -439,7 +527,7 @@ fun DayBlockRemoteWidgetContent(
     selectedCalendarsCount == 0 && visibleDays.all { it.placements.isEmpty() && it.allDayEvents.isEmpty() }
 
   RemoteColumn(
-    modifier = RemoteModifier.fillMaxSize().background(palette.widgetBg.rc),
+    modifier = RemoteModifier.fillMaxSize().background(palette.widgetBg),
     verticalArrangement = RemoteArrangement.Top,
     horizontalAlignment = RemoteAlignment.Start,
   ) {
@@ -460,14 +548,14 @@ fun DayBlockRemoteWidgetContent(
           RemoteModifier.fillMaxWidth()
             .padding(12.rdp, 6.rdp)
             .clip(RemoteRoundedCornerShape(12.rdp))
-            .background(palette.secondaryContainer.rc)
+            .background(palette.secondaryContainer)
             .clickableOrNone(openConfigAction)
             .padding(12.rdp, 10.rdp),
         contentAlignment = RemoteAlignment.Center,
       ) {
         RemoteText(
           text = "Tap to choose which system calendars to display".rs,
-          color = palette.onSecondaryContainer.rc,
+          color = palette.onSecondaryContainer,
           fontSize = 16.rsp,
           fontWeight = RemoteFontWeight.Bold,
           fontFamily = GoogleSansRemoteFontFamily,
@@ -496,11 +584,11 @@ fun DayBlockRemoteWidgetContent(
                 RemoteModifier.width(120.rdp)
                   .height(38.rdp)
                   .clip(RemoteRoundedCornerShape(48.rdp, 48.rdp, 18.rdp, 18.rdp))
-                  .background(palette.primary.rc)
+                  .background(palette.primary)
                   .clickableOrNone(createAction),
               contentAlignment = RemoteAlignment.Center,
             ) {
-              val barMod = RemoteModifier.clip(RemoteRoundedCornerShape(1.rdp)).background(palette.onPrimary.rc)
+              val barMod = RemoteModifier.clip(RemoteRoundedCornerShape(1.rdp)).background(palette.onPrimary)
               RemoteBox(modifier = barMod.width(12.rdp).height(2.rdp))
               RemoteBox(modifier = barMod.width(2.rdp).height(12.rdp))
             }
@@ -537,13 +625,13 @@ fun DayBlockRemoteWidgetContent(
                 RemoteModifier.width(120.rdp)
                   .height(38.rdp)
                   .clip(RemoteRoundedCornerShape(18.rdp, 18.rdp, 48.rdp, 48.rdp))
-                  .background(palette.secondaryContainer.rc)
+                  .background(palette.secondaryContainer)
                   .clickableOrNone(optionsAction),
               contentAlignment = RemoteAlignment.Center,
             ) {
               RemoteText(
                 text = "Options".rs,
-                color = palette.onSecondaryContainer.rc,
+                color = palette.onSecondaryContainer,
                 fontSize = 12.rsp,
                 fontWeight = RemoteFontWeight.Bold,
                 fontFamily = GoogleSansRemoteFontFamily,
@@ -604,7 +692,7 @@ private fun RemoteMonthHeaderRow(
     ) {
       RemoteText(
         text = monthLabel.rs,
-        color = palette.onSurface.rc,
+        color = palette.onSurface,
         fontSize = 17.rsp,
         fontWeight = RemoteFontWeight.Bold,
         fontFamily = GoogleSansRemoteFontFamily,
@@ -614,7 +702,7 @@ private fun RemoteMonthHeaderRow(
       if (monthYear != null) {
         RemoteText(
           text = monthYear.rs,
-          color = palette.onSurfaceVariant.rc,
+          color = palette.onSurfaceVariant,
           fontSize = 17.rsp,
           fontWeight = RemoteFontWeight.Thin,
           fontFamily = GoogleSansRemoteFontFamily,
@@ -632,11 +720,11 @@ private fun RemoteMonthHeaderRow(
           RemoteModifier.width(48.rdp)
             .height(28.rdp)
             .clip(RemoteRoundedCornerShape(14.rdp))
-            .background(palette.primary.rc)
+            .background(palette.primary)
             .clickableOrNone(createEventAction),
         contentAlignment = RemoteAlignment.Center,
       ) {
-        val barMod = RemoteModifier.clip(RemoteRoundedCornerShape(1.rdp)).background(palette.onPrimary.rc)
+        val barMod = RemoteModifier.clip(RemoteRoundedCornerShape(1.rdp)).background(palette.onPrimary)
         RemoteBox(modifier = barMod.width(12.rdp).height(2.rdp))
         RemoteBox(modifier = barMod.width(2.rdp).height(12.rdp))
       }
@@ -651,7 +739,7 @@ private fun RemoteHourGutterLabel(
   isFirstRow: Boolean,
   lineY: Float,
   gutterWidthDp: Float,
-  onSurfaceVariantColor: Color,
+  onSurfaceVariantColor: RemoteColor,
 ) {
   val (hourNumText, amPmText) = formatHourParts12(hour24)
   val labelTopDp = if (isFirstRow) lineY else (lineY - 8f).coerceAtLeast(0f)
@@ -669,7 +757,7 @@ private fun RemoteHourGutterLabel(
     ) {
       RemoteText(
         text = hourNumText.rs,
-        color = onSurfaceVariantColor.rc,
+        color = onSurfaceVariantColor,
         fontSize = 12.rsp,
         fontWeight = RemoteFontWeight.Bold,
         fontFamily = GoogleSansRemoteFontFamily,
@@ -679,7 +767,7 @@ private fun RemoteHourGutterLabel(
       RemoteText(
         text = amPmText.rs,
         modifier = RemoteModifier.padding(1.5f.rdp, 0.rdp, 0.rdp, 1.rdp),
-        color = onSurfaceVariantColor.rc,
+        color = onSurfaceVariantColor,
         fontSize = 9.rsp,
         fontWeight = RemoteFontWeight.Normal,
         fontFamily = GoogleSansRemoteFontFamily,
@@ -705,12 +793,12 @@ private fun RemoteNowPill(
         .width(pillWidthDp.rdp)
         .height(pillHeightDp.rdp)
         .clip(RemoteRoundedCornerShape((pillHeightDp * 0.5f).rdp))
-        .background(palette.primary.rc),
+        .background(palette.primary),
     contentAlignment = RemoteAlignment.Center,
   ) {
     RemoteText(
       text = currentTimeFormatted.rs,
-      color = palette.onPrimary.rc,
+      color = palette.onPrimary,
       fontSize = 11.rsp,
       fontWeight = RemoteFontWeight.Bold,
       fontFamily = GoogleSansRemoteFontFamily,
@@ -845,7 +933,7 @@ private fun RemoteSingleDayTimelineSection(
               .width(gridWidthDp.rdp)
               .height((hourHeightDp - 3f).rdp)
               .clip(RemoteRoundedCornerShape(6.rdp))
-              .background(palette.hourBlock.rc)
+              .background(palette.hourBlock)
         )
         if (compactDateHeader && !hasAllDayEvents && i == 0) {
           RemoteBox(
@@ -879,14 +967,14 @@ private fun RemoteSingleDayTimelineSection(
           verticalAlignment = RemoteAlignment.CenterVertically,
         ) {
           RemoteNowPill(RemoteModifier, pillWidthDp, pillHeightDp, currentTimeFormatted, palette)
-          RemoteBox(modifier = RemoteModifier.width(barWidthDp.rdp).height(2.rdp).background(palette.primary.rc))
+          RemoteBox(modifier = RemoteModifier.width(barWidthDp.rdp).height(2.rdp).background(palette.primary))
         }
       }
     }
 
     if (showDayDivider) {
       RemoteBox(
-        modifier = RemoteModifier.fillMaxWidth().padding(0.rdp, 10.rdp, 0.rdp, 0.rdp).height(1.rdp).background(palette.divider.rc)
+        modifier = RemoteModifier.fillMaxWidth().padding(0.rdp, 10.rdp, 0.rdp, 0.rdp).height(1.rdp).background(palette.divider)
       )
     }
   }
@@ -1057,7 +1145,7 @@ private fun RemoteMultiDayColumnsContent(
                       .width(cardWidthDp.rdp)
                       .height((hourHeightDp - 3f).rdp)
                       .clip(RemoteRoundedCornerShape(6.rdp))
-                      .background(palette.hourBlock.rc)
+                      .background(palette.hourBlock)
                 )
               }
 
@@ -1073,7 +1161,7 @@ private fun RemoteMultiDayColumnsContent(
                   )
                 } else if (colIdx == todayColIdx) {
                   RemoteBox(
-                    modifier = RemoteModifier.offset(0.rdp, nowLineOffsetDp.rdp).width(cardWidthDp.rdp).height(2.rdp).background(palette.primary.rc)
+                    modifier = RemoteModifier.offset(0.rdp, nowLineOffsetDp.rdp).width(cardWidthDp.rdp).height(2.rdp).background(palette.primary)
                   )
                 }
               }
@@ -1102,7 +1190,7 @@ private fun RemoteDayHeaderTitleRow(
   ) {
     RemoteText(
       text = dateSubtitle.rs,
-      color = palette.onSurface.rc,
+      color = palette.onSurface,
       fontSize = fontSizeSp.rsp,
       fontWeight = RemoteFontWeight.Bold,
       fontFamily = GoogleSansRemoteFontFamily,
@@ -1110,7 +1198,7 @@ private fun RemoteDayHeaderTitleRow(
       overflow = RemoteTextOverflow.Ellipsis,
     )
     if (isToday) {
-      RemoteBox(modifier = RemoteModifier.size(6.rdp).clip(RemoteCircleShape).background(palette.primary.rc))
+      RemoteBox(modifier = RemoteModifier.size(6.rdp).clip(RemoteCircleShape).background(palette.primary))
     }
   }
 }
@@ -1176,8 +1264,8 @@ private fun RemoteEventRightIconsColumn(
   isBirthday: Boolean,
   isUnacceptedInvite: Boolean,
   blockHeightDp: Float,
-  tint: Color,
-  bgColor: Color,
+  tint: RemoteColor,
+  bgColor: RemoteColor,
 ) {
   val showRepeatOrBirthday = isRepeating || isBirthday
   if (!showRepeatOrBirthday && !isUnacceptedInvite) return
@@ -1199,13 +1287,13 @@ private fun RemoteEventRightIconsColumn(
           modifier =
             RemoteModifier.size(badgeSizeDp.rdp)
               .clip(RemoteRoundedCornerShape(999.rdp))
-              .background(bgColor.rc),
+              .background(bgColor),
           contentAlignment = RemoteAlignment.Center,
         ) {
           if (isBirthday) {
-            RemoteBasicIcon(MaterialCakeRemoteIcon, "Birthday event".rs, RemoteModifier.size(iconSizeDp.rdp), tint.rc)
+            RemoteBasicIcon(MaterialCakeRemoteIcon, "Birthday event".rs, RemoteModifier.size(iconSizeDp.rdp), tint)
           } else {
-            RemoteBasicIcon(MaterialRepeatRemoteIcon, "Repeating event".rs, RemoteModifier.size(iconSizeDp.rdp), tint.rc)
+            RemoteBasicIcon(MaterialRepeatRemoteIcon, "Repeating event".rs, RemoteModifier.size(iconSizeDp.rdp), tint)
           }
         }
       }
@@ -1214,10 +1302,10 @@ private fun RemoteEventRightIconsColumn(
           modifier =
             RemoteModifier.size(badgeSizeDp.rdp)
               .clip(RemoteRoundedCornerShape(999.rdp))
-              .background(bgColor.rc),
+              .background(bgColor),
           contentAlignment = RemoteAlignment.Center,
         ) {
-          RemoteBasicIcon(MaterialGroupRemoteIcon, "Invited event".rs, RemoteModifier.size(iconSizeDp.rdp), tint.rc)
+          RemoteBasicIcon(MaterialGroupRemoteIcon, "Invited event".rs, RemoteModifier.size(iconSizeDp.rdp), tint)
         }
       }
     }
@@ -1248,8 +1336,8 @@ private fun RemoteAllDayEventCard(
       RemoteModifier.width(cardWidthDp.rdp)
         .height(cardHeightDp.rdp)
         .clip(shape)
-        .background(colors.bg.rc)
-        .let { if (isOutlined) it.border(EVENT_BORDER_WIDTH_DP.rdp, colors.border.rc, shape) else it }
+        .background(colors.bg)
+        .let { if (isOutlined) it.border(EVENT_BORDER_WIDTH_DP.rdp, colors.border, shape) else it }
         .clickableOrNone(openAllDayAction),
     contentAlignment = RemoteAlignment.TopStart,
   ) {
@@ -1294,8 +1382,8 @@ private fun RemoteTimedEventBlock(
           .width(geo.widthDp.rdp)
           .height(geo.heightDp.rdp)
           .clip(shape)
-          .background(colors.bg.rc)
-          .border(EVENT_BORDER_WIDTH_DP.rdp, colors.border.rc, shape)
+          .background(colors.bg)
+          .border(EVENT_BORDER_WIDTH_DP.rdp, colors.border, shape)
           .clickableOrNone(openEventAction),
       contentAlignment = RemoteAlignment.CenterStart,
     ) {
@@ -1335,7 +1423,7 @@ private fun RemoteTimedEventBlock(
 @Composable
 private fun RemoteEventTitle(
   title: String,
-  tint: Color,
+  tint: RemoteColor,
   isDeclined: Boolean,
   modifier: RemoteModifier,
   allowMultiline: Boolean = false,
@@ -1343,7 +1431,7 @@ private fun RemoteEventTitle(
   RemoteText(
     text = title.rs,
     modifier = modifier,
-    color = tint.rc,
+    color = tint,
     fontSize = 14.rsp,
     fontWeight = RemoteFontWeight.Bold,
     fontFamily = GoogleSansRemoteFontFamily,
@@ -1358,7 +1446,7 @@ private fun RemoteEventTitle(
 private fun RemoteEventSubtitleRow(
   icon: RemoteImageVector,
   text: String,
-  tint: Color,
+  tint: RemoteColor,
   allowMultiline: Boolean = false,
 ) {
   RemoteRow(
@@ -1366,11 +1454,11 @@ private fun RemoteEventSubtitleRow(
     horizontalArrangement = RemoteArrangement.spacedBy(3.rdp),
     verticalAlignment = RemoteAlignment.Top,
   ) {
-    RemoteBasicIcon(icon, null, RemoteModifier.padding(0.rdp, 2.rdp, 0.rdp, 0.rdp).size(10.rdp), tint.rc)
+    RemoteBasicIcon(icon, null, RemoteModifier.padding(0.rdp, 2.rdp, 0.rdp, 0.rdp).size(10.rdp), tint)
     RemoteText(
       text = text.rs,
       modifier = RemoteModifier.weight(1f.rf),
-      color = tint.rc,
+      color = tint,
       fontSize = 11.5f.rsp,
       fontWeight = RemoteFontWeight.Medium,
       fontFamily = GoogleSansRemoteFontFamily,
@@ -1382,10 +1470,10 @@ private fun RemoteEventSubtitleRow(
 
 @RemoteComposable
 @Composable
-private fun RemoteAllDayGutterLabel(onSurfaceVariantColor: Color) {
+private fun RemoteAllDayGutterLabel(onSurfaceVariantColor: RemoteColor) {
   RemoteText(
     text = "all day".rs,
-    color = onSurfaceVariantColor.rc,
+    color = onSurfaceVariantColor,
     fontSize = 9.5f.rsp,
     fontWeight = RemoteFontWeight.Medium,
     fontFamily = GoogleSansRemoteFontFamily,
@@ -1401,13 +1489,13 @@ private fun RemoteWeekNumberGutterLabel(weekNumberLabel: String, palette: Widget
   RemoteBox(
     modifier =
       RemoteModifier.clip(RemoteRoundedCornerShape(4.rdp))
-        .background(palette.secondaryContainer.rc)
+        .background(palette.secondaryContainer)
         .padding(4.rdp, 1.5f.rdp),
     contentAlignment = RemoteAlignment.Center,
   ) {
     RemoteText(
       text = weekNumberLabel.rs,
-      color = palette.onSecondaryContainer.rc,
+      color = palette.onSecondaryContainer,
       fontSize = 10.rsp,
       fontWeight = RemoteFontWeight.Medium,
       fontFamily = GoogleSansRemoteFontFamily,
@@ -1430,7 +1518,7 @@ private fun RemoteDayGutterDateBadge(colSpec: RemoteDayColumnSpec, palette: Widg
     RemoteText(
       text = colSpec.headerDayOfWeek.rs,
       modifier = RemoteModifier.fillMaxWidth(),
-      color = (if (isToday) palette.primary else palette.onSurfaceVariant).rc,
+      color = if (isToday) palette.primary else palette.onSurfaceVariant,
       fontSize = 11.rsp,
       fontWeight = RemoteFontWeight.Bold,
       fontFamily = GoogleSansRemoteFontFamily,
@@ -1442,13 +1530,13 @@ private fun RemoteDayGutterDateBadge(colSpec: RemoteDayColumnSpec, palette: Widg
       RemoteBox(
         modifier =
           RemoteModifier.clip(RemoteCircleShape)
-            .background(palette.primary.rc)
+            .background(palette.primary)
             .padding(4.rdp, 0.rdp),
         contentAlignment = RemoteAlignment.Center,
       ) {
         RemoteText(
           text = colSpec.headerDayNumber.rs,
-          color = palette.widgetBg.rc,
+          color = palette.widgetBg,
           fontSize = 16.rsp,
           fontWeight = RemoteFontWeight.Bold,
           fontFamily = GoogleSansRemoteFontFamily,
@@ -1461,7 +1549,7 @@ private fun RemoteDayGutterDateBadge(colSpec: RemoteDayColumnSpec, palette: Widg
       RemoteText(
         text = colSpec.headerDayNumber.rs,
         modifier = RemoteModifier.fillMaxWidth(),
-        color = palette.onSurface.rc,
+        color = palette.onSurface,
         fontSize = 16.rsp,
         fontWeight = RemoteFontWeight.Bold,
         fontFamily = GoogleSansRemoteFontFamily,
