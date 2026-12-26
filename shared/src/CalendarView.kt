@@ -98,6 +98,8 @@ private data class WidgetPalette(
   val onPrimary: Color,
   val secondaryContainer: Color,
   val onSecondaryContainer: Color,
+  val tertiaryContainer: Color,
+  val onTertiaryContainer: Color,
   val onSurface: Color,
   val onSurfaceVariant: Color,
   val divider: Color,
@@ -114,7 +116,14 @@ private data class WidgetPalette(
     return calColor.takeIf { it != eventColor }
   }
 
-  fun cardColors(rawCalendarColor: Int?, isUnacceptedInvite: Boolean): EventCardColors {
+  fun cardColors(rawCalendarColor: Int?, isUnacceptedInvite: Boolean, isBirthday: Boolean = false): EventCardColors {
+    if (isBirthday && !isUnacceptedInvite) {
+      return EventCardColors(
+        bg = tertiaryContainer,
+        fg = onTertiaryContainer,
+        border = hourBlock,
+      )
+    }
     val eventColor = resolveEventColor(rawCalendarColor)
     val fg =
       if (isUnacceptedInvite) {
@@ -230,6 +239,8 @@ private fun resolveWidgetPalette(
     onPrimary = scheme.onPrimary.opaque(),
     secondaryContainer = scheme.secondaryContainer.opaque(),
     onSecondaryContainer = scheme.onSecondaryContainer.opaque(),
+    tertiaryContainer = scheme.tertiaryContainer.opaque(),
+    onTertiaryContainer = scheme.onTertiaryContainer.opaque(),
     onSurface = scheme.onSurface.opaque(),
     onSurfaceVariant = scheme.onSurfaceVariant.opaque(),
     divider = scheme.outlineVariant.opaque(),
@@ -1211,7 +1222,7 @@ private fun RemoteAllDayEventCard(
 ) {
   val isOutlined = allDay.inviteStatus != InviteStatus.ACCEPTED
   val isDeclined = allDay.inviteStatus == InviteStatus.DECLINED
-  val colors = palette.cardColors(allDay.rawCalendarColor, isOutlined)
+  val colors = palette.cardColors(allDay.rawCalendarColor, isOutlined, allDay.isBirthday)
   val shape = RemoteRoundedCornerShape(8.rdp)
   val openAllDayAction =
     pendingActivityAction(requestCode) {
@@ -1250,7 +1261,7 @@ private fun RemoteTimedEventBlock(
   val ev = geo.placement.event
   val isOutlined = ev.inviteStatus != InviteStatus.ACCEPTED
   val isDeclined = ev.inviteStatus == InviteStatus.DECLINED
-  val colors = palette.cardColors(ev.rawCalendarColor, isOutlined)
+  val colors = palette.cardColors(ev.rawCalendarColor, isOutlined, ev.isBirthday)
   val calBarColor = palette.resolveEventColor(ev.calendarColor ?: ev.rawCalendarColor)
   val shape = RemoteRoundedCornerShape(8.rdp)
   val openEventAction =

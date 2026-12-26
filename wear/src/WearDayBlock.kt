@@ -361,6 +361,7 @@ private fun samplePreviewDocument(continuousScroll: Boolean, dayCount: Int): Rem
       CalendarEvent(systemEventId = 12, dayIndex = 1, title = "Brunch w/ Alex", startHour = 10.5f, endHour = 12f, rawCalendarColor = 0xD81B60, location = "Cafe Sol"),
       CalendarEvent(systemEventId = 13, dayIndex = 1, title = "Errands", startHour = 13f, endHour = 14.5f, rawCalendarColor = 0x616161),
       CalendarEvent(systemEventId = 14, dayIndex = 1, title = "Movie Night", startHour = 15f, endHour = 16f, rawCalendarColor = 0x8E24AA, inviteStatus = InviteStatus.TENTATIVE),
+      CalendarEvent(systemEventId = 101L, dayIndex = 1, title = "Alex's Bday", startHour = 0f, endHour = 24f, rawCalendarColor = 0x009688, isAllDay = true, isRepeating = true, isBirthday = true),
       CalendarEvent(systemEventId = 21, dayIndex = 2, title = "Coffee & Reading", startHour = 8.5f, endHour = 10f, rawCalendarColor = 0x795548),
       CalendarEvent(systemEventId = 22, dayIndex = 2, title = "Family Call", startHour = 11f, endHour = 12f, rawCalendarColor = 0x7986CB, isRepeating = true),
       CalendarEvent(systemEventId = 23, dayIndex = 2, title = "Meal Prep", startHour = 13f, endHour = 15f, rawCalendarColor = 0x7CB342),
