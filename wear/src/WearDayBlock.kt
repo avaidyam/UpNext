@@ -399,7 +399,7 @@ private fun samplePreviewDocument(continuousScroll: Boolean, dayCount: Int): Rem
       showCreateEventButton = idx == 0,
       allDayEvents = allDayByDay[idx % allDayByDay.size],
       windowStartHour = 8,
-      windowEndHour = 16,
+      windowEndHour = 20,
       placements = computeOverlapPlacements(eventsByDay[idx % eventsByDay.size]),
     )
   }
@@ -407,9 +407,9 @@ private fun samplePreviewDocument(continuousScroll: Boolean, dayCount: Int): Rem
     currentTimeHour = 9.6f,
     currentTimeFormatted = "9:37",
     days = days,
-    compactDateHeader = true,
+    compactDateHeader = false,
     continuousScroll = continuousScroll,
-    showWeekNumber = false,
+    showWeekNumber = true,
     pinAllDayEvents = true,
   )
 }
