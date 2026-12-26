@@ -259,6 +259,12 @@ private fun buildMaterialRemoteIcon(name: String, pathData: String): RemoteImage
 private val MaterialRepeatRemoteIcon by lazy {
   buildMaterialRemoteIcon("MaterialRepeat", "M7,7h10v3l4,-4 -4,-4v3L5,5v6h2L7,7zM17,17L7,17v-3l-4,4 4,4v-3h12v-6h-2v4z")
 }
+private val MaterialCakeRemoteIcon by lazy {
+  buildMaterialRemoteIcon(
+    "MaterialCake",
+    "M12,6c1.11,0 2,-0.9 2,-2 0,-0.38 -0.1,-0.73 -0.29,-1.03L12,0l-1.71,2.97c-0.19,0.3 -0.29,0.65 -0.29,1.03 0,1.1 0.9,2 2,2zM16.6,15.99l-1.07,-1.07 -1.08,1.07c-1.3,1.3 -3.58,1.31 -4.89,0l-1.07,-1.07 -1.09,1.07C6.75,16.64 5.88,17 4.96,17c-0.73,0 -1.4,-0.23 -1.96,-0.61L3,21c0,0.55 0.45,1 1,1h16c0.55,0 1,-0.45 1,-1v-4.61c-0.56,0.38 -1.23,0.61 -1.96,0.61 -0.92,0 -1.79,-0.36 -2.44,-1.01zM18,9h-5L13,7h-2v2L6,9c-1.66,0 -3,1.34 -3,3v1.54c0,1.08 0.88,1.96 1.96,1.96 0.52,0 1.02,-0.2 1.38,-0.57l2.14,-2.13 2.13,2.13c0.74,0.74 2.03,0.74 2.77,0l2.14,-2.13 2.13,2.13c0.37,0.37 0.86,0.57 1.38,0.57 1.08,0 1.96,-0.88 1.96,-1.96L21,12c0,-1.66 -1.34,-3 -3,-3z",
+  )
+}
 private val MaterialGroupRemoteIcon by lazy {
   buildMaterialRemoteIcon(
     "MaterialGroup",
@@ -1142,13 +1148,15 @@ private fun RemoteColumnModeAllDaySection(
 @Composable
 private fun RemoteEventRightIconsColumn(
   isRepeating: Boolean,
+  isBirthday: Boolean,
   isUnacceptedInvite: Boolean,
   blockHeightDp: Float,
   tint: Color,
   bgColor: Color,
 ) {
-  if (!isRepeating && !isUnacceptedInvite) return
-  val compactIconStack = isRepeating && isUnacceptedInvite && blockHeightDp < 34f
+  val showRepeatOrBirthday = isRepeating || isBirthday
+  if (!showRepeatOrBirthday && !isUnacceptedInvite) return
+  val compactIconStack = showRepeatOrBirthday && isUnacceptedInvite && blockHeightDp < 34f
   val iconSizeDp = if (compactIconStack) 9.5f else 11f
   val badgeSizeDp = iconSizeDp + 4f
   val iconGapDp = if (compactIconStack) 1f else 2f
@@ -1161,7 +1169,7 @@ private fun RemoteEventRightIconsColumn(
       verticalArrangement = RemoteArrangement.spacedBy(iconGapDp.rdp),
       horizontalAlignment = RemoteAlignment.End,
     ) {
-      if (isRepeating) {
+      if (showRepeatOrBirthday) {
         RemoteBox(
           modifier =
             RemoteModifier.size(badgeSizeDp.rdp)
@@ -1169,7 +1177,11 @@ private fun RemoteEventRightIconsColumn(
               .background(bgColor.rc),
           contentAlignment = RemoteAlignment.Center,
         ) {
-          RemoteBasicIcon(MaterialRepeatRemoteIcon, "Repeating event".rs, RemoteModifier.size(iconSizeDp.rdp), tint.rc)
+          if (isBirthday) {
+            RemoteBasicIcon(MaterialCakeRemoteIcon, "Birthday event".rs, RemoteModifier.size(iconSizeDp.rdp), tint.rc)
+          } else {
+            RemoteBasicIcon(MaterialRepeatRemoteIcon, "Repeating event".rs, RemoteModifier.size(iconSizeDp.rdp), tint.rc)
+          }
         }
       }
       if (isUnacceptedInvite) {
@@ -1223,7 +1235,7 @@ private fun RemoteAllDayEventCard(
     ) {
       RemoteEventTitle(allDay.title, colors.fg, isDeclined, RemoteModifier.weight(1f.rf), palette.allowMultilineEvents)
     }
-    RemoteEventRightIconsColumn(allDay.isRepeating, isOutlined, cardHeightDp, colors.fg, colors.bg)
+    RemoteEventRightIconsColumn(allDay.isRepeating, allDay.isBirthday, isOutlined, cardHeightDp, colors.fg, colors.bg)
   }
 }
 
@@ -1289,7 +1301,7 @@ private fun RemoteTimedEventBlock(
         if (showTimeSubtitle) RemoteEventSubtitleRow(MaterialClockRemoteIcon, ev.formattedTimeRange(), colors.fg, palette.allowMultilineEvents)
       }
 
-      RemoteEventRightIconsColumn(ev.isRepeating, isOutlined, geo.heightDp, colors.fg, colors.bg)
+      RemoteEventRightIconsColumn(ev.isRepeating, ev.isBirthday, isOutlined, geo.heightDp, colors.fg, colors.bg)
     }
   }
 }

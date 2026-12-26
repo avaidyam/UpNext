@@ -102,6 +102,7 @@ data class CalendarEvent(
   val beginMillis: Long = 0L,
   val endMillis: Long = 0L,
   val isRepeating: Boolean = false,
+  val isBirthday: Boolean = false,
   val inviteStatus: InviteStatus = InviteStatus.ACCEPTED,
 ) {
   val durationHours: Float
@@ -894,6 +895,7 @@ object CalendarRepository {
           results = standardResults,
         )
       }
+      resolveBirthdayEvents(context, standardResults)
     }
 
     val wearResults = mutableListOf<CalendarEvent>()
@@ -956,6 +958,34 @@ object CalendarRepository {
     return seen.values.sortedWith(
       compareBy<CalendarEvent> { it.dayIndex }.thenBy { it.beginMillis }.thenByDescending { it.endMillis }
     )
+  }
+
+  private fun resolveBirthdayEvents(context: Context, results: MutableList<CalendarEvent>) {
+    val candidateIds = results.filter { it.isAllDay && it.systemEventId > 0L }.map { it.systemEventId }.toSet()
+    if (candidateIds.isEmpty()) return
+    val birthdayIds = mutableSetOf<Long>()
+    runCatching {
+      context.contentResolver.query(
+        CalendarContract.ExtendedProperties.CONTENT_URI,
+        arrayOf(CalendarContract.ExtendedProperties.EVENT_ID),
+        "${CalendarContract.ExtendedProperties.EVENT_ID} IN (${candidateIds.joinToString(",")}) AND ${CalendarContract.ExtendedProperties.NAME} = ? AND ${CalendarContract.ExtendedProperties.VALUE} = ?",
+        arrayOf("shared:calendarProviderEventType", "BIRTHDAY"),
+        null,
+      )?.use { cursor ->
+        val idCol = cursor.getColumnIndex(CalendarContract.ExtendedProperties.EVENT_ID)
+        while (cursor.moveToNext()) {
+          val evId = if (idCol >= 0) cursor.getLong(idCol) else continue
+          birthdayIds.add(evId)
+        }
+      }
+    }.onFailure { Log.w(TAG_CALENDAR_REPO, "Failed querying extended properties for birthday events", it) }
+    if (birthdayIds.isEmpty()) return
+    for (i in results.indices) {
+      val ev = results[i]
+      if (ev.systemEventId in birthdayIds) {
+        results[i] = ev.copy(isBirthday = true)
+      }
+    }
   }
 
   private fun resolveFallbackPendingInvites(
