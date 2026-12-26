@@ -1339,9 +1339,9 @@ private fun RemoteEventSubtitleRow(
   RemoteRow(
     modifier = RemoteModifier.fillMaxWidth(),
     horizontalArrangement = RemoteArrangement.spacedBy(3.rdp),
-    verticalAlignment = RemoteAlignment.CenterVertically,
+    verticalAlignment = RemoteAlignment.Top,
   ) {
-    RemoteBasicIcon(icon, null, RemoteModifier.size(10.rdp), tint.rc)
+    RemoteBasicIcon(icon, null, RemoteModifier.padding(0.rdp, 2.rdp, 0.rdp, 0.rdp).size(10.rdp), tint.rc)
     RemoteText(
       text = text.rs,
       modifier = RemoteModifier.weight(1f.rf),
