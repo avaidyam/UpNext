@@ -255,10 +255,10 @@ private fun resolveWidgetPalette(
   return WidgetPalette(
     widgetBg =
       RemoteColor.createThemedRemoteColor(
-        lightColorRes = android.R.color.system_secondary_container_light,
-        darkColorRes = android.R.color.system_secondary_container_dark,
-        lightFallback = light.secondaryContainer.opaque(),
-        darkFallback = dark.secondaryContainer.opaque(),
+        lightColorRes = android.R.color.system_accent2_10,
+        darkColorRes = android.R.color.system_accent2_800,
+        lightFallback = light.surfaceContainerLow.opaque(),
+        darkFallback = dark.surfaceContainer.opaque(),
       ),
     hourBlock =
       RemoteColor.createThemedRemoteColor(
